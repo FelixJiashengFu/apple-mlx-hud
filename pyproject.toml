@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apple-mlx-hud"
+version = "1.1.0"
+description = "Local Apple silicon MLX-LM inference profiler and paired experiments"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.12,<4",
+    "psutil>=6,<8",
+    "mlx-lm==0.32.2; sys_platform=='darwin' and platform_machine=='arm64'",
+    "mlx==0.33.0; sys_platform=='darwin' and platform_machine=='arm64'",
+]
+[project.scripts]
+mlx-hud = "mlx_hud.__main__:main"
+
+[tool.setuptools]
+packages = ["mlx_hud"]
+
+[tool.setuptools.package-data]
+mlx_hud = ["web/*"]
+
+[tool.ruff]
+line-length = 100

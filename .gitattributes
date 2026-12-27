@@ -1,0 +1,5 @@
+# Text sources and scripts are identical across clones and release archives.
+* text=auto eol=lf
+*.png binary
+# Keep the CSV writer's original CRLF bytes with the measurement data.
+*.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol

@@ -1,0 +1,924 @@
+{
+  "device": "Apple M2 / 16 GiB",
+  "method": "60 events x 8 tokens; 3 replays per block; old, new, new, old. Times are milliseconds. No model run in this replay.",
+  "browser": "159.0.8154.113",
+  "final_browser": {
+    "old": {
+      "runs": [
+        {
+          "ScriptDuration": 211.729,
+          "LayoutDuration": 128.779,
+          "RecalcStyleDuration": 83.871,
+          "TaskDuration": 562.753,
+          "LayoutCount": 123,
+          "RecalcStyleCount": 123
+        },
+        {
+          "ScriptDuration": 207.628,
+          "LayoutDuration": 135.456,
+          "RecalcStyleDuration": 86.228,
+          "TaskDuration": 594.414,
+          "LayoutCount": 123,
+          "RecalcStyleCount": 123
+        },
+        {
+          "ScriptDuration": 210.459,
+          "LayoutDuration": 132.419,
+          "RecalcStyleDuration": 84.98,
+          "TaskDuration": 577.993,
+          "LayoutCount": 123,
+          "RecalcStyleCount": 123
+        },
+        {
+          "ScriptDuration": 198.677,
+          "LayoutDuration": 118.406,
+          "RecalcStyleDuration": 78.18,
+          "TaskDuration": 518.149,
+          "LayoutCount": 123,
+          "RecalcStyleCount": 123
+        },
+        {
+          "ScriptDuration": 212.84,
+          "LayoutDuration": 132.982,
+          "RecalcStyleDuration": 88.45,
+          "TaskDuration": 599.197,
+          "LayoutCount": 124,
+          "RecalcStyleCount": 124
+        },
+        {
+          "ScriptDuration": 207.808,
+          "LayoutDuration": 136.659,
+          "RecalcStyleDuration": 86.85,
+          "TaskDuration": 588.974,
+          "LayoutCount": 124,
+          "RecalcStyleCount": 124
+        }
+      ],
+      "median": {
+        "ScriptDuration": 209.1335,
+        "LayoutDuration": 132.7005,
+        "RecalcStyleDuration": 85.604,
+        "TaskDuration": 583.4835,
+        "LayoutCount": 123.0,
+        "RecalcStyleCount": 123.0
+      }
+    },
+    "new": {
+      "runs": [
+        {
+          "ScriptDuration": 66.569,
+          "LayoutDuration": 62.14,
+          "RecalcStyleDuration": 40.895,
+          "TaskDuration": 315.678,
+          "LayoutCount": 64,
+          "RecalcStyleCount": 64
+        },
+        {
+          "ScriptDuration": 55.243,
+          "LayoutDuration": 50.718,
+          "RecalcStyleDuration": 38.265,
+          "TaskDuration": 278.255,
+          "LayoutCount": 65,
+          "RecalcStyleCount": 65
+        },
+        {
+          "ScriptDuration": 59.431,
+          "LayoutDuration": 57.038,
+          "RecalcStyleDuration": 42.241,
+          "TaskDuration": 312.753,
+          "LayoutCount": 65,
+          "RecalcStyleCount": 65
+        },
+        {
+          "ScriptDuration": 62.86,
+          "LayoutDuration": 60.29,
+          "RecalcStyleDuration": 39.423,
+          "TaskDuration": 307.174,
+          "LayoutCount": 65,
+          "RecalcStyleCount": 65
+        },
+        {
+          "ScriptDuration": 58.134,
+          "LayoutDuration": 56.729,
+          "RecalcStyleDuration": 42.147,
+          "TaskDuration": 304.617,
+          "LayoutCount": 65,
+          "RecalcStyleCount": 65
+        },
+        {
+          "ScriptDuration": 49.277,
+          "LayoutDuration": 51.169,
+          "RecalcStyleDuration": 36.455,
+          "TaskDuration": 268.814,
+          "LayoutCount": 65,
+          "RecalcStyleCount": 65
+        }
+      ],
+      "median": {
+        "ScriptDuration": 58.7825,
+        "LayoutDuration": 56.8835,
+        "RecalcStyleDuration": 40.159,
+        "TaskDuration": 305.8955,
+        "LayoutCount": 65.0,
+        "RecalcStyleCount": 65.0
+      }
+    },
+    "reduction_pct": {
+      "ScriptDuration": 71.89,
+      "LayoutDuration": 57.13,
+      "RecalcStyleDuration": 53.09,
+      "TaskDuration": 47.57,
+      "LayoutCount": 47.15,
+      "RecalcStyleCount": 47.15
+    }
+  },
+  "snapshot": {
+    "old": {
+      "version": "1.0.0",
+      "runs": 500,
+      "studies": 100,
+      "trace": {
+        "median_ms": 188.6588,
+        "ms": [
+          187.2978,
+          189.2579,
+          187.1426,
+          188.6588,
+          202.2619
+        ]
+      },
+      "last": {
+        "tokens": 4096,
+        "ttft_ms": 430.0,
+        "decode_tps": 22.028,
+        "gap_p95_ms": 70.41,
+        "gap_max_ms": 246.412,
+        "effective_tps": 21.983
+      },
+      "monitor": {
+        "median_ms": 1.4337,
+        "ms": [
+          1.4042,
+          1.4337,
+          1.8733,
+          1.5688,
+          1.3893,
+          1.3363,
+          1.3209,
+          1.5886,
+          1.6024,
+          1.5635,
+          1.3174
+        ],
+        "bytes": 52953
+      },
+      "mini": {
+        "median_ms": 0.9455,
+        "ms": [
+          0.9455,
+          0.9671,
+          0.9835,
+          0.941,
+          0.9423,
+          0.9372,
+          0.921,
+          0.9712,
+          0.9938,
+          1.0043,
+          0.926
+        ],
+        "bytes": 29553
+      },
+      "lab": {
+        "median_ms": 0.9991,
+        "ms": [
+          0.9162,
+          0.9991,
+          1.032,
+          0.9927,
+          1.0869,
+          0.9898,
+          1.0031,
+          1.0826,
+          1.0229,
+          0.9228,
+          0.9576
+        ],
+        "bytes": 29553
+      },
+      "history": {
+        "median_ms": 6.0954,
+        "ms": [
+          6.089,
+          6.0811,
+          6.0954,
+          6.0278,
+          6.0409,
+          6.4024,
+          6.192,
+          6.0666,
+          6.1342,
+          6.1705,
+          6.1878
+        ],
+        "bytes": 404613
+      }
+    },
+    "new": {
+      "version": "1.1.0",
+      "runs": 500,
+      "studies": 100,
+      "trace": {
+        "median_ms": 3.6155,
+        "ms": [
+          3.6379,
+          3.713,
+          3.6155,
+          3.583,
+          3.5488
+        ]
+      },
+      "last": {
+        "tokens": 4096,
+        "ttft_ms": 430.0,
+        "decode_tps": 22.028,
+        "gap_p95_ms": 70.41,
+        "gap_max_ms": 246.412,
+        "effective_tps": 21.983
+      },
+      "monitor": {
+        "median_ms": 0.1711,
+        "ms": [
+          0.2204,
+          0.1899,
+          0.1875,
+          0.1737,
+          0.1696,
+          0.1711,
+          0.1803,
+          0.1664,
+          0.1655,
+          0.1656,
+          0.1673
+        ],
+        "bytes": 16196
+      },
+      "mini": {
+        "median_ms": 0.0467,
+        "ms": [
+          0.0528,
+          0.0475,
+          0.0486,
+          0.0463,
+          0.0484,
+          0.0467,
+          0.0463,
+          0.046,
+          0.0474,
+          0.0463,
+          0.0464
+        ],
+        "bytes": 1252
+      },
+      "lab": {
+        "median_ms": 0.8588,
+        "ms": [
+          0.874,
+          0.8596,
+          0.8573,
+          0.8588,
+          0.8714,
+          0.8782,
+          0.8609,
+          0.8478,
+          0.8406,
+          0.8407,
+          0.8421
+        ],
+        "bytes": 27921
+      },
+      "history": {
+        "median_ms": 1.3825,
+        "ms": [
+          1.4404,
+          1.52,
+          1.5413,
+          1.3923,
+          1.3743,
+          1.389,
+          1.3711,
+          1.3442,
+          1.3429,
+          1.3417,
+          1.3825
+        ],
+        "bytes": 176527
+      }
+    }
+  },
+  "startup_ms": {
+    "old": [
+      621.25,
+      533.78,
+      537.69,
+      540.56
+    ],
+    "new": [
+      545.58,
+      538.33,
+      543.88,
+      534.75
+    ]
+  },
+  "stages": {
+    "initial": {
+      "version": "1.0.0",
+      "user_agent": "159.0.8154.113",
+      "samples": 60,
+      "runs": [
+        {
+          "ScriptDuration": 184.734,
+          "LayoutDuration": 105.637,
+          "RecalcStyleDuration": 68.718,
+          "TaskDuration": 474.227,
+          "LayoutCount": 123,
+          "RecalcStyleCount": 123
+        },
+        {
+          "ScriptDuration": 198.711,
+          "LayoutDuration": 117.113,
+          "RecalcStyleDuration": 76.927,
+          "TaskDuration": 541.486,
+          "LayoutCount": 124,
+          "RecalcStyleCount": 124
+        },
+        {
+          "ScriptDuration": 185.691,
+          "LayoutDuration": 112.793,
+          "RecalcStyleDuration": 73.947,
+          "TaskDuration": 514.94,
+          "LayoutCount": 123,
+          "RecalcStyleCount": 123
+        }
+      ],
+      "median": {
+        "ScriptDuration": 185.691,
+        "LayoutDuration": 112.793,
+        "RecalcStyleDuration": 73.947,
+        "TaskDuration": 514.94,
+        "LayoutCount": 123,
+        "RecalcStyleCount": 123
+      }
+    },
+    "format": {
+      "version": "1.0.0",
+      "user_agent": "159.0.8154.113",
+      "samples": 60,
+      "runs": [
+        {
+          "ScriptDuration": 44.289,
+          "LayoutDuration": 38.525,
+          "RecalcStyleDuration": 24.575,
+          "TaskDuration": 159.507,
+          "LayoutCount": 124,
+          "RecalcStyleCount": 124
+        },
+        {
+          "ScriptDuration": 54.164,
+          "LayoutDuration": 46.836,
+          "RecalcStyleDuration": 29.669,
+          "TaskDuration": 209.588,
+          "LayoutCount": 124,
+          "RecalcStyleCount": 124
+        },
+        {
+          "ScriptDuration": 53.17,
+          "LayoutDuration": 46.748,
+          "RecalcStyleDuration": 29.312,
+          "TaskDuration": 199.594,
+          "LayoutCount": 123,
+          "RecalcStyleCount": 123
+        }
+      ],
+      "median": {
+        "ScriptDuration": 53.17,
+        "LayoutDuration": 46.748,
+        "RecalcStyleDuration": 29.312,
+        "TaskDuration": 199.594,
+        "LayoutCount": 124,
+        "RecalcStyleCount": 124
+      }
+    },
+    "incremental": {
+      "version": "1.0.0",
+      "user_agent": "159.0.8154.113",
+      "samples": 60,
+      "runs": [
+        {
+          "ScriptDuration": 23.751,
+          "LayoutDuration": 15.385,
+          "RecalcStyleDuration": 9.35,
+          "TaskDuration": 88.363,
+          "LayoutCount": 64,
+          "RecalcStyleCount": 64
+        },
+        {
+          "ScriptDuration": 23.842,
+          "LayoutDuration": 14.798,
+          "RecalcStyleDuration": 9.55,
+          "TaskDuration": 86.86,
+          "LayoutCount": 65,
+          "RecalcStyleCount": 65
+        },
+        {
+          "ScriptDuration": 154.642,
+          "LayoutDuration": 59.382,
+          "RecalcStyleDuration": 40.339,
+          "TaskDuration": 434.471,
+          "LayoutCount": 61,
+          "RecalcStyleCount": 61
+        }
+      ],
+      "median": {
+        "ScriptDuration": 23.842,
+        "LayoutDuration": 15.385,
+        "RecalcStyleDuration": 9.55,
+        "TaskDuration": 88.363,
+        "LayoutCount": 64,
+        "RecalcStyleCount": 64
+      }
+    },
+    "before_svg": {
+      "old": {
+        "runs": [
+          {
+            "ScriptDuration": 197.221,
+            "LayoutDuration": 110.867,
+            "RecalcStyleDuration": 78.798,
+            "TaskDuration": 514.934,
+            "LayoutCount": 123,
+            "RecalcStyleCount": 123
+          },
+          {
+            "ScriptDuration": 187.865,
+            "LayoutDuration": 116.26,
+            "RecalcStyleDuration": 76.43,
+            "TaskDuration": 520.023,
+            "LayoutCount": 123,
+            "RecalcStyleCount": 123
+          },
+          {
+            "ScriptDuration": 208.087,
+            "LayoutDuration": 131.051,
+            "RecalcStyleDuration": 84.055,
+            "TaskDuration": 576.373,
+            "LayoutCount": 124,
+            "RecalcStyleCount": 124
+          },
+          {
+            "ScriptDuration": 189.604,
+            "LayoutDuration": 105.879,
+            "RecalcStyleDuration": 73.555,
+            "TaskDuration": 491.343,
+            "LayoutCount": 123,
+            "RecalcStyleCount": 123
+          },
+          {
+            "ScriptDuration": 192.768,
+            "LayoutDuration": 119.704,
+            "RecalcStyleDuration": 77.867,
+            "TaskDuration": 537.081,
+            "LayoutCount": 124,
+            "RecalcStyleCount": 124
+          },
+          {
+            "ScriptDuration": 201.045,
+            "LayoutDuration": 127.432,
+            "RecalcStyleDuration": 81.777,
+            "TaskDuration": 563.149,
+            "LayoutCount": 124,
+            "RecalcStyleCount": 124
+          }
+        ],
+        "median": {
+          "ScriptDuration": 194.9945,
+          "LayoutDuration": 117.982,
+          "RecalcStyleDuration": 78.3325,
+          "TaskDuration": 528.552,
+          "LayoutCount": 123.5,
+          "RecalcStyleCount": 123.5
+        }
+      },
+      "new": {
+        "runs": [
+          {
+            "ScriptDuration": 81.777,
+            "LayoutDuration": 62.015,
+            "RecalcStyleDuration": 52.184,
+            "TaskDuration": 338.61,
+            "LayoutCount": 65,
+            "RecalcStyleCount": 65
+          },
+          {
+            "ScriptDuration": 82.785,
+            "LayoutDuration": 61.088,
+            "RecalcStyleDuration": 57.543,
+            "TaskDuration": 357.943,
+            "LayoutCount": 65,
+            "RecalcStyleCount": 65
+          },
+          {
+            "ScriptDuration": 75.737,
+            "LayoutDuration": 54.878,
+            "RecalcStyleDuration": 49.885,
+            "TaskDuration": 323.583,
+            "LayoutCount": 65,
+            "RecalcStyleCount": 65
+          },
+          {
+            "ScriptDuration": 83.652,
+            "LayoutDuration": 65.155,
+            "RecalcStyleDuration": 53.211,
+            "TaskDuration": 352.642,
+            "LayoutCount": 65,
+            "RecalcStyleCount": 65
+          },
+          {
+            "ScriptDuration": 80.51,
+            "LayoutDuration": 57.67,
+            "RecalcStyleDuration": 53.023,
+            "TaskDuration": 340.801,
+            "LayoutCount": 65,
+            "RecalcStyleCount": 65
+          },
+          {
+            "ScriptDuration": 81.677,
+            "LayoutDuration": 60.866,
+            "RecalcStyleDuration": 56.943,
+            "TaskDuration": 353.682,
+            "LayoutCount": 65,
+            "RecalcStyleCount": 65
+          }
+        ],
+        "median": {
+          "ScriptDuration": 81.727,
+          "LayoutDuration": 60.977,
+          "RecalcStyleDuration": 53.117,
+          "TaskDuration": 346.7215,
+          "LayoutCount": 65.0,
+          "RecalcStyleCount": 65.0
+        }
+      },
+      "reduction_pct": {
+        "ScriptDuration": 58.09,
+        "LayoutDuration": 48.32,
+        "RecalcStyleDuration": 32.19,
+        "TaskDuration": 34.4,
+        "LayoutCount": 47.37,
+        "RecalcStyleCount": 47.37
+      }
+    },
+    "svg": {
+      "version": "1.1.0",
+      "user_agent": "159.0.8154.113",
+      "samples": 60,
+      "runs": [
+        {
+          "ScriptDuration": 62.27,
+          "LayoutDuration": 56.2,
+          "RecalcStyleDuration": 37.033,
+          "TaskDuration": 292.097,
+          "LayoutCount": 65,
+          "RecalcStyleCount": 65
+        },
+        {
+          "ScriptDuration": 52.956,
+          "LayoutDuration": 50.77,
+          "RecalcStyleDuration": 36.928,
+          "TaskDuration": 276.528,
+          "LayoutCount": 65,
+          "RecalcStyleCount": 65
+        },
+        {
+          "ScriptDuration": 57.249,
+          "LayoutDuration": 57.409,
+          "RecalcStyleDuration": 40.546,
+          "TaskDuration": 301.957,
+          "LayoutCount": 65,
+          "RecalcStyleCount": 65
+        }
+      ],
+      "median": {
+        "ScriptDuration": 57.249,
+        "LayoutDuration": 56.2,
+        "RecalcStyleDuration": 37.033,
+        "TaskDuration": 292.097,
+        "LayoutCount": 65,
+        "RecalcStyleCount": 65
+      }
+    }
+  },
+  "idle_12s_main_and_service": {
+    "1.0": {
+      "rows": [
+        [
+          [
+            "MLXHUD",
+            18.9,
+            0.2
+          ],
+          [
+            "python3.12",
+            13.4,
+            0.4
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            18.9,
+            0.3
+          ],
+          [
+            "python3.12",
+            13.4,
+            0.6
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            18.9,
+            0.3
+          ],
+          [
+            "python3.12",
+            13.4,
+            0.6
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            18.9,
+            0.2
+          ],
+          [
+            "python3.12",
+            13.4,
+            0.6
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            18.9,
+            0.2
+          ],
+          [
+            "python3.12",
+            13.4,
+            0.4
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            18.9,
+            0.2
+          ],
+          [
+            "python3.12",
+            13.4,
+            0.5
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            18.9,
+            0.3
+          ],
+          [
+            "python3.12",
+            13.4,
+            0.4
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            18.9,
+            0.3
+          ],
+          [
+            "python3.12",
+            13.4,
+            0.6
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            18.9,
+            0.3
+          ],
+          [
+            "python3.12",
+            13.4,
+            0.6
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            18.9,
+            0.3
+          ],
+          [
+            "python3.12",
+            13.4,
+            0.5
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            18.9,
+            0.3
+          ],
+          [
+            "python3.12",
+            13.4,
+            0.7
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            18.9,
+            0.3
+          ],
+          [
+            "python3.12",
+            13.4,
+            0.5
+          ]
+        ]
+      ],
+      "avg_rss_mib": 32.3,
+      "mean_cpu": 0.8
+    },
+    "1.1": {
+      "rows": [
+        [
+          [
+            "MLXHUD",
+            90.7,
+            0.2
+          ],
+          [
+            "python3.12",
+            55.3,
+            0.5
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            90.6,
+            0.3
+          ],
+          [
+            "python3.12",
+            55.3,
+            0.6
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            90.6,
+            0.3
+          ],
+          [
+            "python3.12",
+            55.3,
+            0.5
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            90.6,
+            0.2
+          ],
+          [
+            "python3.12",
+            55.3,
+            0.5
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            90.6,
+            0.3
+          ],
+          [
+            "python3.12",
+            55.3,
+            0.4
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            90.7,
+            0.5
+          ],
+          [
+            "python3.12",
+            55.3,
+            0.5
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            90.7,
+            0.2
+          ],
+          [
+            "python3.12",
+            55.3,
+            0.3
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            90.7,
+            0.3
+          ],
+          [
+            "python3.12",
+            55.3,
+            0.6
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            90.7,
+            0.3
+          ],
+          [
+            "python3.12",
+            55.3,
+            0.5
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            90.7,
+            0.3
+          ],
+          [
+            "python3.12",
+            55.3,
+            0.4
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            90.7,
+            0.4
+          ],
+          [
+            "python3.12",
+            55.3,
+            0.7
+          ]
+        ],
+        [
+          [
+            "MLXHUD",
+            90.7,
+            0.5
+          ],
+          [
+            "python3.12",
+            55.3,
+            0.8
+          ]
+        ]
+      ],
+      "avg_rss_mib": 146.0,
+      "mean_cpu": 0.84
+    },
+    "scope": "Parent and local server only. 1.0 was sampled much later after launch than 1.1. RSS is not directly comparable."
+  }
+}

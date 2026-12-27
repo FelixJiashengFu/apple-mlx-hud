@@ -1,0 +1,25 @@
+.venv/
+.work/
+.models/
+.state/
+*.pyc
+__pycache__/
+*.egg-info/
+.ruff_cache/
+.DS_Store
+.AppleDouble
+._*
+dist/
+build/
+*.app/
+*.zip
+*.dylib
+
+# Local models, credentials and request histories
+.env
+.env.*
+*.safetensors
+*.gguf
+*.sqlite3
+*.sqlite3-*
+model-folders.json

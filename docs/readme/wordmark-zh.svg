@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 250" width="1200" height="250" role="img" aria-label="MLX HUD · 在 Apple 芯片上分析本地模型推理">
+<title>MLX HUD · 在 Apple 芯片上分析本地模型推理</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="0.55"><stop stop-color="#101722"/><stop offset=".58" stop-color="#101e28"/><stop offset="1" stop-color="#09262b"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#24bd92" stop-opacity=".24"/><stop offset="1" stop-color="#35c9b3" stop-opacity="0"/></radialGradient>
+<linearGradient id="front" x1=".4" y1="0" x2=".6" y2="1"><stop stop-color="#bcffe1"/><stop offset=".52" stop-color="#60f6c6"/><stop offset="1" stop-color="#26cda3"/></linearGradient>
+<linearGradient id="fold" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#10a98c"/><stop offset=".55" stop-color="#217b78"/><stop offset="1" stop-color="#2c9bad"/></linearGradient>
+<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.35" fill="#72cebf" opacity=".22"/></pattern>
+<clipPath id="clip"><rect width="1200" height="250" rx="21"/></clipPath>
+</defs>
+<g clip-path="url(#clip)"><rect width="1200" height="250" fill="url(#bg)"/>
+<ellipse cx="935" cy="112" rx="340" ry="280" fill="url(#light)"/>
+<rect x="602" y="0" width="598" height="250" fill="url(#dots)"/>
+<g transform="translate(672.2 79.8) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.067" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(680.1 75.9) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.069" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(688.0 72.0) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.073" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(695.9 68.1) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.079" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(703.8 64.2) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.086" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(711.7 60.3) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.095" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(719.6 56.4) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.105" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(727.5 52.5) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.117" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(735.4 48.6) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.130" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(743.3 44.7) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.145" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(751.2 40.8) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.162" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(759.1 36.9) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.180" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(767.0 33.0) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.200" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(774.9 29.1) scale(6.35)" stroke="#7bbfff" stroke-opacity="0.222" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(782.8 25.2) scale(6.35)" stroke="#63efbf" stroke-opacity="0.245" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(790.7 21.3) scale(6.35)" stroke="#63efbf" stroke-opacity="0.269" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(798.6 17.4) scale(6.35)" stroke="#63efbf" stroke-opacity="0.295" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(806.5 13.5) scale(6.35)" stroke="#63efbf" stroke-opacity="0.323" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(814.4 9.6) scale(6.35)" stroke="#63efbf" stroke-opacity="0.353" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(822.3 5.7) scale(6.35)" stroke="#63efbf" stroke-opacity="0.384" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(830.2 1.8) scale(6.35)" stroke="#63efbf" stroke-opacity="0.416" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(838.1 -2.1) scale(6.35)" stroke="#63efbf" stroke-opacity="0.450" stroke-width=".19" fill="none">
+<path d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path d="M13 7h7l9 17-4 7z"/>
+<path d="M11 33 25 7h7L18 33z"/>
+<path d="m25 7 7 0 8 15v11h-1z"/>
+</g>
+<g transform="translate(846 -6) scale(6.35)">
+<path fill="url(#front)" d="M2 28 13 7h7L9 28l-3 5H0z"/>
+<path fill="url(#fold)" d="M13 7h7l9 17-4 7z"/>
+<path fill="url(#front)" d="M11 33 25 7h7L18 33z"/>
+<path fill="url(#fold)" d="m25 7 7 0 8 15v11h-1z"/>
+</g><path d="M55 42h26" stroke="#61efbf" stroke-width="4" stroke-linecap="round"/>
+<text x="97" y="48" fill="#a6b7c9" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="600" text-anchor="start" letter-spacing="1.7">MLX-LM   /   METAL</text>
+<text x="50" y="143" fill="#f3f7fb" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="85" font-weight="750" text-anchor="start" letter-spacing="-4.4">MLX</text>
+<text x="236" y="143" fill="#63efbf" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="85" font-weight="750" text-anchor="start" letter-spacing="-4.4">HUD</text>
+<text x="55" y="202" fill="#f3f7fb" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="29" font-weight="530" text-anchor="start" letter-spacing="-0.45">在 Apple 芯片上分析本地模型推理</text>
+</g><rect x=".8" y=".8" width="1198.4" height="248.4" rx="21" fill="none" stroke="#335459" stroke-width="1.6"/>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" width="1120" height="460" role="img" aria-label="One document, four different questions">
+<title>One document, four different questions</title>
+<rect x="1" y="1" width="1118" height="458" rx="19" fill="#10161f" stroke="#2b3645" stroke-width="2"/>
+<text x="44" y="55" fill="#f3f7fb" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="32" font-weight="680" text-anchor="start" letter-spacing="-0.65">One document, four different questions</text>
+<text x="1072" y="61" fill="#63efbf" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="43" font-weight="700" text-anchor="end" letter-spacing="-1.4">8.22×</text>
+<text x="1072" y="99" fill="#a6b7c9" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="19" font-weight="500" text-anchor="end" letter-spacing="0">Median paired speedup</text>
+<circle cx="53" cy="91" r="8" fill="#7bbfff"/>
+<text x="72" y="98" fill="#7bbfff" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" font-weight="550" text-anchor="start" letter-spacing="0">Full prefill</text>
+<path d="M233 81l10 10-10 10-10-10z" fill="#63efbf"/>
+<text x="254" y="98" fill="#63efbf" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="21" font-weight="550" text-anchor="start" letter-spacing="0">Prefix reuse</text>
+<path d="M44 125H1076" stroke="#293542" stroke-width="1.5"/>
+<path d="M144.00 146V391" stroke="#2b394a" stroke-width="1.35" stroke-dasharray="4 6"/>
+<text x="144.0" y="423" fill="#a6b7c9" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="470" text-anchor="middle" letter-spacing="0">0 s</text>
+<path d="M274.00 146V391" stroke="#2b394a" stroke-width="1.35" stroke-dasharray="4 6"/>
+<text x="274.0" y="423" fill="#a6b7c9" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="470" text-anchor="middle" letter-spacing="0">2 s</text>
+<path d="M404.00 146V391" stroke="#2b394a" stroke-width="1.35" stroke-dasharray="4 6"/>
+<text x="404.0" y="423" fill="#a6b7c9" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="470" text-anchor="middle" letter-spacing="0">4 s</text>
+<path d="M534.00 146V391" stroke="#2b394a" stroke-width="1.35" stroke-dasharray="4 6"/>
+<text x="534.0" y="423" fill="#a6b7c9" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="470" text-anchor="middle" letter-spacing="0">6 s</text>
+<path d="M664.00 146V391" stroke="#2b394a" stroke-width="1.35" stroke-dasharray="4 6"/>
+<text x="664.0" y="423" fill="#a6b7c9" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="470" text-anchor="middle" letter-spacing="0">8 s</text>
+<path d="M794.00 146V391" stroke="#2b394a" stroke-width="1.35" stroke-dasharray="4 6"/>
+<text x="794.0" y="423" fill="#a6b7c9" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="470" text-anchor="middle" letter-spacing="0">10 s</text>
+<path d="M924.00 146V391" stroke="#2b394a" stroke-width="1.35" stroke-dasharray="4 6"/>
+<text x="924.0" y="423" fill="#a6b7c9" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="470" text-anchor="middle" letter-spacing="0">12 s</text>
+<text x="44" y="179" fill="#f3f7fb" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" font-weight="560" text-anchor="start" letter-spacing="0">S044</text>
+<path d="M311.08 171H580.09" stroke="#465468" stroke-width="2.5"/>
+<path d="M210.08 161l10 10-10 10-10-10z" fill="#63efbf"/>
+<text x="227.08" y="178" fill="#63efbf" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="550" text-anchor="start" letter-spacing="0">1.02 s</text>
+<text x="672.09" y="178" fill="#7bbfff" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="550" text-anchor="end" letter-spacing="0">8.37 s</text>
+<circle cx="688.09" cy="171" r="8" fill="#7bbfff"/>
+<text x="1072" y="179" fill="#f3f7fb" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" font-weight="590" text-anchor="end" letter-spacing="0">8.23×</text>
+<text x="44" y="243" fill="#f3f7fb" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" font-weight="560" text-anchor="start" letter-spacing="0">S017</text>
+<path d="M314.28 235H580.65" stroke="#465468" stroke-width="2.5"/>
+<path d="M213.28 225l10 10-10 10-10-10z" fill="#63efbf"/>
+<text x="230.28" y="242" fill="#63efbf" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="550" text-anchor="start" letter-spacing="0">1.07 s</text>
+<text x="672.65" y="242" fill="#7bbfff" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="550" text-anchor="end" letter-spacing="0">8.38 s</text>
+<circle cx="688.65" cy="235" r="8" fill="#7bbfff"/>
+<text x="1072" y="243" fill="#f3f7fb" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" font-weight="590" text-anchor="end" letter-spacing="0">7.86×</text>
+<text x="44" y="307" fill="#f3f7fb" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" font-weight="560" text-anchor="start" letter-spacing="0">S056</text>
+<path d="M312.37 299H588.32" stroke="#465468" stroke-width="2.5"/>
+<path d="M211.37 289l10 10-10 10-10-10z" fill="#63efbf"/>
+<text x="228.37" y="306" fill="#63efbf" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="550" text-anchor="start" letter-spacing="0">1.04 s</text>
+<text x="680.32" y="306" fill="#7bbfff" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="550" text-anchor="end" letter-spacing="0">8.50 s</text>
+<circle cx="696.32" cy="299" r="8" fill="#7bbfff"/>
+<text x="1072" y="307" fill="#f3f7fb" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" font-weight="590" text-anchor="end" letter-spacing="0">8.20×</text>
+<text x="44" y="371" fill="#f3f7fb" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" font-weight="560" text-anchor="start" letter-spacing="0">S032</text>
+<path d="M318.41 363H809.00" stroke="#465468" stroke-width="2.5"/>
+<path d="M217.41 353l10 10-10 10-10-10z" fill="#63efbf"/>
+<text x="234.41" y="370" fill="#63efbf" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="550" text-anchor="start" letter-spacing="0">1.13 s</text>
+<text x="901.0" y="370" fill="#7bbfff" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="550" text-anchor="end" letter-spacing="0">11.89 s</text>
+<circle cx="917.00" cy="363" r="8" fill="#7bbfff"/>
+<text x="1072" y="371" fill="#f3f7fb" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="23" font-weight="590" text-anchor="end" letter-spacing="0">10.53×</text>
+<text x="1072" y="423" fill="#a6b7c9" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="500" text-anchor="end" letter-spacing="0">Speedup</text>
+</svg>

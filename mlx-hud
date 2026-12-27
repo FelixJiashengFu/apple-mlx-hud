@@ -1,0 +1,16 @@
+#!/bin/sh
+# Use the sibling .app runtime when present. No global Python or PATH changes.
+set -eu
+root="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+bundle="$root/MLX HUD.app/Contents/Resources"
+if [ -x "$bundle/runtime/bin/python3.12" ]; then
+    unset PYTHONHOME VIRTUAL_ENV
+    export PYTHONPATH="$bundle"
+    exec "$bundle/runtime/bin/python3.12" -s -P -B -m mlx_hud "$@"
+fi
+if [ -x "$root/.venv/bin/python" ]; then
+    export PYTHONPATH="$root"
+    exec "$root/.venv/bin/python" -s -P -B -m mlx_hud "$@"
+fi
+printf '%s\n' 'MLX HUD needs MLX HUD.app or the project .venv. See README.md.' >&2
+exit 1
