@@ -18,6 +18,7 @@ import {
   valid,
 } from './copy.js'
 import { icon } from './icons.js'
+import { examples, mountReplay } from './replay.js'
 import { draw, spark } from './charts.js'
 import { compareGrid, studyBody } from './lab.js'
 import {
@@ -449,27 +450,38 @@ function prefixStrip(r) {
 }
 function monitor() {
   const r = rowForModel()
-  return `<div id="model-title">${modelTitle()}</div><div id="progress">${progress()}</div>
-    ${
-    !r && !state.active
-      ? `<div class="onboard">${icon('cube', 24)}<span>${
-        state.models.length
-          ? t(
-            '模型已就绪。运行一次推理，就能查看本机的速度、首 Token 和内存曲线。',
-            'Run a local model to start collecting timing and memory data.',
-          )
-          : t('还未找到模型，请添加本地 MLX 模型目录。', 'No local models found. Add an MLX model directory.')
-      }</span>
-      ${
-        button(
-          state.models.length ? 'new-run' : 'settings',
-          state.models.length ? t('开始实测', 'Get started') : t('模型设置', 'Model settings'),
-          'link',
+  if (!r && !state.active) {
+    const ready = state.models.length > 0
+    return `<div class="heading first-heading">
+      <div class="title-col"><h1>${t('开始一次本地测量', 'Profile a local request')}</h1>
+      <div class="subtitle">${
+      ready
+        ? t('选择已发现的模型，或先查看下方实测记录。', 'Use a detected model or inspect a recorded run below.')
+        : t(
+          '添加本地 MLX 模型即可开始。下方回放无需下载权重。',
+          'Add an MLX model to start. The replay below needs no weights.',
         )
-      }
-      ${button('sample', t('查看实测示例', 'Open sample'), 'link')}</div>`
-      : ''
+    }</div></div>
+      <div class="actions">${button('sample', icon('history') + t('完整回放', 'Open replay'), 'secondary')}
+      ${
+      button(
+        ready ? 'new-run' : 'settings',
+        icon(ready ? 'play' : 'folder') +
+          (ready ? t('运行推理', 'Run inference') : t('模型设置', 'Model settings')),
+        'primary',
+      )
+    }</div></div>
+      <div class="panels first-panels"><div id="first-replay"><div class="loading">${
+      t('正在读取内置记录…', 'Reading bundled traces…')
+    }</div></div>
+       <section class="card system" id="resources">${resources()}</section></div>
+      <div class="first-links">
+        ${button('settings', icon('cube') + t('选择模型', 'Choose model'), 'link')}
+        ${button('api', icon('code') + t('接入本地 API', 'Connect a client'), 'link')}
+        ${button('guide', icon('book') + t('指标说明', 'Metric guide'), 'link')}
+      </div>`
   }
+  return `<div id="model-title">${modelTitle()}</div><div id="progress">${progress()}</div>
     ${
     ui.run && !ui.run.bench && !state.active
       ? '<div class="last-output">' +
@@ -481,10 +493,13 @@ function monitor() {
     <div class="panels"><section id="plot-card" class="card plot-card">${trace(r)}</section>
       <section class="card system" id="resources">${resources()}</section></div>
     <section class="card recent"><div class="row-head">${subTitle('history', t('最近请求', 'Recent requests'))}
-      ${button('all', t('查看全部', 'View all') + icon('arrow', 15), 'link')}</div>
+      <div class="flex">${button('sample', icon('history', 14) + t('回放', 'Replay'), 'link')}
+      ${button('all', t('查看全部', 'View all') + icon('arrow', 15), 'link')}</div></div>
       <div id="recent-table">${table(state.runs.slice(0, 5))}</div></section>`
 }
 function render() {
+  preview?.destroy()
+  preview = null
   document.documentElement.lang = en ? 'en' : 'zh-CN'
   top()
   $('#main').innerHTML = ui.tab === 'mini'
@@ -503,6 +518,7 @@ function render() {
     state.resident && !state.active ? button('release', t('释放内存', 'Unload'), 'link') : ''
   }</span>`
   renderCharts()
+  startPreview()
 }
 // The request body and SSE stream may both announce the same completion.
 let queuedSync
@@ -762,6 +778,8 @@ function records() {
 function openSheet(key, title, content, wide = false) {
   const readout = key === 'output'
   if (sheet.open && (ui.drawer === 'output') !== readout) sheet.close()
+  viewer?.destroy()
+  viewer = null
   ui.drawer = key
   sheet.className = wide ? 'wide' : readout ? 'readout' : ''
   sheet.innerHTML = `<div class="sheet-head"><h2 id="sheet-title">${title}</h2>${
@@ -1513,30 +1531,36 @@ function chartDialog(r) {
     true,
   )
 }
+let demoData, preview, viewer
+function recordings() {
+  if (!demoData) {
+    demoData = Promise.all(
+      ['/demo.json', '/demo-prefix.json', '/demo-traces.json'].map((url) => request(url).then((r) => r.json())),
+    )
+      .then(([base, reuse, traces]) => examples([...reuse.studies, ...base.studies], traces))
+      .catch((err) => {
+        demoData = null
+        throw err
+      })
+  }
+  return demoData
+}
 async function sample() {
-  const [base, reuse] = await Promise.all(
-    ['/demo.json', '/demo-prefix.json'].map((url) => request(url).then((r) => r.json())),
-  )
-  const example = { studies: [...reuse.studies, ...base.studies] }
-  const s = example.studies[ui.sampleIndex || 0]
+  const data = await recordings()
   openSheet(
     'sample',
-    icon('lab') + t('只读实测示例', 'Recorded examples'),
-    `
-    ${
-      note(
-        t(
-          '以下是开发时保存的 Apple M2 实验，独立于你的本机历史。',
-          'Recorded on an Apple M2 during development. Separate from your local history.',
-        ),
-      )
-    }
-    <select id="sample-list" aria-label="${t('示例实验', 'Sample study')}">${
-      example.studies.map((item, i) => option(i, studyLabel(item), ui.sampleIndex || 0)).join('')
-    }</select>
-    ${studyBody(s, ui.batch, false, true)}`,
+    icon('history') + t('实测回放', 'Recorded experiments'),
+    '<div id="replay-view"></div>',
     true,
   )
+  viewer = mountReplay($('#replay-view'), data, { initial: preview?.index || 0 })
+}
+function startPreview() {
+  const el = $('#first-replay')
+  if (!el) return
+  recordings().then((data) => {
+    if (el.isConnected) preview = mountReplay(el, data, { compact: true })
+  }).catch((err) => toast(err.message))
 }
 async function copy(text, el) {
   await navigator.clipboard.writeText(text)
@@ -1662,6 +1686,8 @@ document.addEventListener('keydown', (e) => {
 })
 sheet.addEventListener('close', () => {
   if (sheet.open) return
+  viewer?.destroy()
+  viewer = null
   ui.drawer = ''
   sheet.innerHTML = ''
   plotRows.delete('wide-trace')
@@ -1678,10 +1704,6 @@ document.addEventListener('change', (e) => {
   if (el.id === 'studies') {
     ui.study = el.value
     render()
-  }
-  if (el.id === 'sample-list') {
-    ui.sampleIndex = +el.value
-    sample().catch((err) => report(err.message))
   }
   if (el.id === 'filter' || el.id === 'history-model') {
     ui[el.id === 'filter' ? 'filter' : 'historyModel'] = el.value

@@ -1,7 +1,8 @@
 import AppKit
 import WebKit
+import UniformTypeIdentifiers
 
-final class HUDApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler, WKDownloadDelegate {
+final class HUDApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
     private var window: NSWindow!
     private var web: WKWebView!
     private let service = Process()
@@ -29,6 +30,7 @@ final class HUDApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScr
         config.userContentController.add(self, name:"compact")
         config.userContentController.add(self, name:"chooseModelFolder")
         web = WKWebView(frame:.zero,configuration:config)
+        web.uiDelegate = self
         web.navigationDelegate = self
         web.underPageBackgroundColor = window.backgroundColor
         window.contentView = web
@@ -168,6 +170,22 @@ final class HUDApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScr
     private func trusted(_ url:URL?) -> Bool {
         guard let base, let url else { return false }
         return url.scheme==base.scheme && url.host==base.host && url.port==base.port
+    }
+
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        guard frame.isMainFrame, trusted(frame.request.url) else {
+            completionHandler(nil)
+            return
+        }
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.beginSheetModal(for:window) { response in
+            completionHandler(response == .OK ? panel.urls : nil)
+        }
     }
 
     func userContentController(_ userContentController: WKUserContentController,

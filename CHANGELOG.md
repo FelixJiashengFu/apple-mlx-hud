@@ -1,5 +1,14 @@
 # MLX HUD releases
 
+## [1.2.0](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.2.0) · 2026-12-27
+
+- Replay 24 pairs from seven measured Apple M2 experiments with a common time axis. Step by token, jump to either first token and compare completion times.
+- Explore before installing any weights. Open a paired JSON file in the dashboard or the portable offline HTML viewer. Imported data stays local to the page.
+- Export JSON and CSV incrementally. The desktop and web service release their database snapshot before sending bytes to the client. The command line now supports `export --format csv`.
+- On a 4,096-row fixture, peak traced Python allocations fell from 38.21 MB to 0.22 MB for JSON and from 19.37 MB to 0.35 MB for CSV. CSV serialization took 3.21 ms longer at the median. [Raw data](docs/benchmarks/export-overhead.json)
+
+新增跨平台离线回放、首次使用的实测示例、逐 Token 对照与本地 JSON 导入。大历史导出改用分批写入，保留旧版字段。详见[发布说明](docs/releases/v1.2.0.md)。
+
 ## [1.1.0](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.1.0) · 2026-12-27
 
 First GitHub release for Apple silicon. [English guide](docs/guide.en.md) · [中文使用说明](README.md)

@@ -1,6 +1,12 @@
 # MLX HUD developer guide
 
-[English README](../README.en.md) · [中文构建说明](build.md) · [测量口径](measurements.md) · [Release v1.1.0](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.1.0)
+[English README](../README.en.md) · [中文构建说明](build.md) · [测量口径](measurements.md) · [Release v1.2.0](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.2.0)
+
+## Replay a pair locally
+
+Open **Settings → Sample data** in the Mac app, or download the [portable HTML replay](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.2.0/MLX-HUD-1.2.0-Replay.html). Each lane starts at zero. Hatching marks the first-token wait. The cursor starts when the faster side finishes. The time ratio at the top describes the selected pair. The summary below covers the whole study. The viewer reads matched JSON exports with both complete runs, including their original timestamps. A single unpaired request and CSV files lack the necessary pair metadata.
+
+Run `./mlx-hud export --study STUDY_ID > pair.json` to limit an export to one experiment. The CLI also accepts `--format csv`. Large HTTP downloads use a temporary snapshot so slow clients never hold a read transaction. JSON is read incrementally, and the CSV writer looks for fields across all included versions. [Export benchmark](benchmarks/export-overhead.json).
 
 ## Reading the numbers
 
@@ -44,6 +50,8 @@ Each request starts with fresh KV unless explicitly testing or using prefix reus
 
 ## Build and verify
 
+The standalone [replay screenshot](readme/replay-en.png) shows the faster run at completion. Building the portable file requires Deno with the `bundle` subcommand (tested with 2.9.10). Running it needs only a browser.
+
 Run the [source quick start](../README.en.md#quick-start) with uv-managed CPython 3.12. Use a fresh project virtual environment because the app builder copies its installed packages.
 
 ```sh
@@ -72,6 +80,7 @@ The build rewrites the copied Python library ID and resolves interpreter configu
 .venv/bin/python scripts/bench_reuse.py --output changed.json
 .venv/bin/python scripts/bench_runtime.py --output runtime.json
 python3 scripts/bench_browser.py --output browser.json
+.venv/bin/python scripts/bench_export.py --repeat 7 --output export.json
 ./mlx-hud bench --mode reuse --model Qwen3-4B-4bit --task lookup --max-tokens 40 --pairs 4
 ```
 

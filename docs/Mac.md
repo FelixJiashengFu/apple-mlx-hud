@@ -4,6 +4,12 @@
 
 本机接口地址可从「本地 API」复制，默认 `http://127.0.0.1:8471/v1`。使用 OpenAI 兼容客户端时选择列表中的模型 ID，密钥可填 `local-only`。外部请求需要经这个接口发出。支持文本续写、文本聊天和流式返回。同一时间一次推理，空闲 5 分钟自动卸载。
 
+## 回放与导出
+
+首次运行会显示来自 Apple M2 的实测轨迹。已有记录时，点「最近请求 → 回放」或「设置 → 实测示例」。进入完整回放可打开最大 32 MiB 的配对 JSON，拖动时间轴或按方向键逐个检查生成时刻。回放是只读的。大记录库建议单独导出某一组实验。
+
+[下载独立 HTML 回放](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.2.0/MLX-HUD-1.2.0-Replay.html) 可在无需安装本应用的电脑上浏览实测结果。The offline viewer accepts a paired JSON export of up to 32 MiB. It runs in the browser without sending your file to a server.
+
 ## 相同材料连续提问
 
 选「运行推理 → 前缀复用」。第一次处理完整材料。通过「编辑重跑」只改最后的问题，可以复用开头相同的部分。最多在内存中保留一份 256 MiB 的 KV。点「释放内存」清除。对照实验页可直接发起前缀测试。API 使用 `{"mlx_hud":{"mode":"reuse","cache_scope":"notes-1"}}`，每段对话使用不同的作用域。
@@ -31,6 +37,7 @@ The app includes an offline MLX-LM runtime. Keep `mlx-hud` next to the app if us
 ./mlx-hud run --model Qwen3-4B-4bit --task explain
 ./mlx-hud bench --mode draft --model Qwen3-4B-4bit --draft Qwen3-0.6B-4bit --task correction --pairs 3
 ./mlx-hud export > results.json
+./mlx-hud export --format csv > results.csv
 ```
 
 System-wide GPU estimates can include other applications. No administrator privileges are required. The app has a local ad hoc signature and is not Apple-notarized. Tested on a 16 GiB Apple M2 running macOS 27.3.1. Its arm64 build targets macOS 15 and later. Weights are not included. CPython and Python package licenses are under `MLX HUD.app/Contents/Resources/runtime/lib/python3.12`.

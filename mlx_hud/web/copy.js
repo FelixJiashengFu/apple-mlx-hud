@@ -1,8 +1,13 @@
-export let en = localStorage.getItem('language') === 'en'
+export let en = false
+try {
+  en = localStorage.getItem('language') === 'en'
+} catch { /* File viewers may disable storage. */ }
 export const t = (zh, english) => en ? english : zh
 export function switchLanguage() {
   en = !en
-  localStorage.setItem('language', en ? 'en' : 'zh')
+  try {
+    localStorage.setItem('language', en ? 'en' : 'zh')
+  } catch { /* Session only. */ }
 }
 export function esc(v) {
   return String(v ?? '').replace(

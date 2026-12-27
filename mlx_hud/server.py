@@ -13,7 +13,7 @@ from aiohttp import web
 from . import __version__
 from .jobs import TASKS, Invalid
 from .runtime import Busy, Runtime
-from .storage import as_csv, encode, slim
+from .storage import encode, slim
 
 ROOT = Path(__file__).with_name("web")
 BODY = getattr(web, "RequestKey", web.AppKey)("body", dict)
@@ -77,6 +77,9 @@ async def asset(request):
         "mark.svg",
         "demo.json",
         "demo-prefix.json",
+        "demo-traces.json",
+        "replay.js",
+        "replay.css",
     }:
         raise web.HTTPNotFound()
     return web.FileResponse(ROOT / name)
@@ -117,16 +120,26 @@ async def export(request):
     if study and not store.studies(study_id=study):
         return failure("Unknown study", 404)
     name = "mlx-hud-" + (study or str(int(time()))) + "." + fmt
-    content = (
-        encode(store.export(study))
-        if fmt == "json"
-        else "\ufeff" + as_csv(store.rows(-1, False, study))
-    )
-    return web.Response(
-        text=content,
-        content_type="application/json" if fmt == "json" else "text/csv",
-        headers={"Content-Disposition": f'attachment; filename="{name}"'},
-    )
+    # Only fixture stores use the in-memory connection, which is thread-affine.
+    if store.path is None:
+        stream, size = store.snapshot_file(fmt, study)
+    else:
+        stream, size = await asyncio.to_thread(store.snapshot_file, fmt, study)
+    with stream:
+        content_type = "application/json" if fmt == "json" else "text/csv"
+        res = web.StreamResponse(
+            headers={
+                "Content-Disposition": f'attachment; filename="{name}"',
+                "Content-Type": content_type + "; charset=utf-8",
+                "Content-Length": str(size),
+            }
+        )
+        await res.prepare(request)
+        while data := stream.read(65536):
+            await res.write(data)
+            await asyncio.sleep(0)
+        await res.write_eof()
+        return res
 
 
 async def events(request):

@@ -4,7 +4,9 @@ import csv
 import io
 import json
 import sqlite3
+import tempfile
 import time
+from contextlib import closing
 from functools import lru_cache
 from pathlib import Path
 
@@ -20,20 +22,70 @@ def encode(data):
     return json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
 
-def as_csv(rows):
-    buf = io.StringIO()
-    writer = csv.writer(buf)
-    keys = list(dict.fromkeys(k for row in rows for k in slim(row)))
+def csv_lines(rows, keys):
+    """Stream sanitized CSV from flat telemetry. Handle mixed-version columns."""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
     writer.writerow(keys)
+    yield buffer.getvalue()
     for row in rows:
-        fields = []
-        for key in keys:
-            value = row.get(key)
-            if isinstance(value, str) and value.lstrip().startswith(("=", "@", "+", "-")):
-                value = "'" + value
-            fields.append(value)
-        writer.writerow(fields)
-    return buf.getvalue()
+        for key, value in row.items():
+            if type(value) is str and value.lstrip().startswith(("=", "@", "+", "-")):
+                row[key] = "'" + value
+        buffer.seek(0)
+        buffer.truncate()
+        writer.writerow(map(row.get, keys))
+        yield buffer.getvalue()
+
+
+def as_csv(rows):
+    keys = list(dict.fromkeys(k for row in rows for k in slim(row)))
+    return "".join(csv_lines((dict(row) for row in rows), keys))
+
+
+def decode_study(body):
+    item = json.loads(body)
+    if item.get("pairs") and "total_saved_ms" not in item.get("stats", {}):
+        item["stats"] = study_result(item["pairs"])
+    return item
+
+
+def export_lines(db, fmt, study_id):
+    """Yield a coherent snapshot, reusing the canonical JSON of each immutable row."""
+    args = (study_id,) if study_id else ()
+    where = " WHERE study_id=?" if study_id else ""
+    if fmt == "csv":
+        # The export schema has grown over time. Include fields present in ANY record.
+        query = f"SELECT summary FROM runs{where} ORDER BY created DESC"
+        cols = f"SELECT DISTINCT f.key FROM ({query} LIMIT -1) as r, json_each(r.summary) as f"
+        keys = [name for (name,) in db.execute(cols, args)]
+        yield "\ufeff"
+        yield from csv_lines((json.loads(s) for (s,) in db.execute(query, args)), keys)
+        return
+    if fmt != "json":
+        raise ValueError("Select JSON or CSV")
+    header = {"format": "mlx-hud/1", "version": __version__, "exported": time.time()}
+    yield encode(header)[:-1] + ',"runs":['
+    cursor = db.execute(f"SELECT body FROM runs{where} ORDER BY created DESC", args)
+    for i, (body,) in enumerate(cursor):
+        yield ("," if i else "") + body
+    yield '],"studies":['
+    select = " WHERE id=?" if study_id else ""
+    cursor = db.execute(f"SELECT body FROM studies{select} ORDER BY created DESC", args)
+    for i, (body,) in enumerate(cursor):
+        yield ("," if i else "") + encode(decode_study(body))
+    yield "]}"
+
+
+def buffered(db, fmt, study_id):
+    block = bytearray()
+    for part in export_lines(db, fmt, study_id):
+        block.extend(part.encode("utf-8"))
+        if len(block) >= 65536:
+            yield bytes(block)
+            block.clear()
+    if block:
+        yield bytes(block)
 
 
 # Table fields only. The immutable stored summary (not an ID) is the cache key,
@@ -95,6 +147,7 @@ class Store:
             root = Path(folder).expanduser()
             root.mkdir(mode=0o700, parents=True, exist_ok=True)
             db = root / "profiles.sqlite3"
+        self.path = db if folder else None
         self.db = sqlite3.connect(db)
         self.db.executescript("""
           CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, created REAL, study_id TEXT, summary TEXT, body TEXT);
@@ -170,11 +223,29 @@ class Store:
             cursor = self.db.execute(
                 "SELECT body FROM studies ORDER BY created DESC LIMIT ?", (limit,)
             )
-        reports = [json.loads(r[0]) for r in cursor]
-        for report in reports:
-            if report.get("pairs") and "total_saved_ms" not in report.get("stats", {}):
-                report["stats"] = study_result(report["pairs"])
-        return reports
+        return [decode_study(row[0]) for row in cursor]
+
+    def chunks(self, fmt, study_id=None):
+        """Use a separate read transaction so both CSV scans see exactly the same rows."""
+        if self.path is None:
+            yield from buffered(self.db, fmt, study_id)
+            return
+        uri = self.path.resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as reader:
+            reader.execute("BEGIN")
+            yield from buffered(reader, fmt, study_id)
+
+    def snapshot_file(self, fmt, study_id=None):
+        # Slow downloads should never hold open a SQLite read transaction.
+        out = tempfile.SpooledTemporaryFile(max_size=256 * 1024, mode="w+b")  # noqa: SIM115 -- ownership passes to the HTTP response
+        try:
+            out.writelines(self.chunks(fmt, study_id))
+            size = out.tell()
+            out.seek(0)
+            return out, size
+        except BaseException:
+            out.close()
+            raise
 
     def export(self, study_id=None):
         return {

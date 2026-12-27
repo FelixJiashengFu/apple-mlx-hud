@@ -50,7 +50,7 @@ ruff check mlx_hud scripts tests
 deno lint mlx_hud/web/*.js
 ```
 
-真实推理与浏览器验收使用单独的数据目录。先启动测试服务，在另一个终端顺序执行后面两条。测试用 Python 环境需另装 Playwright 和 OpenAI 客户端，并具备本机 Chrome。若已有 axe-core，可为 `tests/ui.py` 加 `--axe /path/to/axe.min.js`。测试不会连接 OpenAI 云端。
+真实推理与浏览器验收使用单独的数据目录。先启动测试服务，在另一个终端顺序执行后面几条。测试用 Python 环境需另装 Playwright 和 OpenAI 客户端，并具备本机 Chrome。若已有 axe-core，可为 `tests/ui.py` 加 `--axe /path/to/axe.min.js`。测试不会连接 OpenAI 云端。
 
 ```sh
 .venv/bin/python -m mlx_hud serve --data .work/live --port 18471 --idle 20
@@ -64,6 +64,8 @@ python3 tests/ui.py --port 18471 --generate
 python3 tests/ui_reuse.py --port 18471 --model Qwen3-4B-4bit
 python3 tests/api_reuse.py --port 18471
 python3 tests/client_smoke.py --port 18471 --idle-check
+.venv/bin/python scripts/build_replay.py
+python3 tests/ui_replay.py
 ```
 
 参见 [1.1 性能实验](performance.md) 中的指标、基线、原始数据和复现命令。
@@ -79,6 +81,8 @@ python3 tests/client_smoke.py --port 18471 --idle-check
 
 ## 制作发布包
 
+独立回放 HTML 由同一套前端组件构建。打包时需要 Deno 的 `bundle` 子命令，本次使用 Deno 2.9.10。构建只使用仓库内模块，回放文件打开后无需安装 Deno 或 MLX。
+
 使用独立目录组装应用时，在构建命令后加 `--output-dir .work/release`，并将生成的应用传给打包脚本。
 
 ```sh
@@ -87,7 +91,7 @@ python3 tests/client_smoke.py --port 18471 --idle-check
 (cd dist && shasum -a 256 -c SHA256SUMS.txt)
 ```
 
-打包会核对应用代码、签名和只读样例，检查是否夹带本机目录或模型权重。构建时只对复制出的 Python 库和配置做路径重定位。输出包括桌面包、源码包、M2 数据包和校验清单。
+打包会核对应用代码、签名和只读样例，检查是否夹带本机目录或模型权重。构建时只对复制出的 Python 库和配置做路径重定位。输出包括桌面包、离线 HTML、源码包、M2 数据包和校验清单。
 
 ## 参与改进
 

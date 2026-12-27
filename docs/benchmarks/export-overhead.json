@@ -1,0 +1,70 @@
+{
+  "device": "Apple M2, 16 GiB",
+  "method": "Warmup followed by 7 timed runs per version. Isolated temporary ledger of repeated rows. Separate tracemalloc peak pass. Includes serialization and encoding, no network or writing the result to disk.",
+  "before": {
+    "version": "1.1.0",
+    "rows": 4096,
+    "repetitions": 7,
+    "json": {
+      "bytes": 5484424,
+      "peak_bytes": 38206641,
+      "ms": [
+        107.61,
+        106.47,
+        101.49,
+        100.56,
+        100.75,
+        103.56,
+        104.34
+      ],
+      "median_ms": 103.56
+    },
+    "csv": {
+      "bytes": 1120791,
+      "peak_bytes": 19371714,
+      "ms": [
+        70.44,
+        69.95,
+        70.32,
+        80.86,
+        73.13,
+        71.12,
+        71.46
+      ],
+      "median_ms": 71.12
+    }
+  },
+  "after": {
+    "version": "1.2.0",
+    "rows": 4096,
+    "repetitions": 7,
+    "json": {
+      "bytes": 5484424,
+      "peak_bytes": 217587,
+      "ms": [
+        7.29,
+        6.87,
+        6.67,
+        6.51,
+        7.34,
+        6.65,
+        7.0
+      ],
+      "median_ms": 6.87
+    },
+    "csv": {
+      "bytes": 1120791,
+      "peak_bytes": 345836,
+      "ms": [
+        74.64,
+        75.53,
+        74.62,
+        73.94,
+        74.05,
+        74.33,
+        73.9
+      ],
+      "median_ms": 74.33
+    }
+  }
+}

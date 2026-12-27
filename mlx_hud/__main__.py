@@ -32,6 +32,7 @@ def parser():
     serve.add_argument("--parent", type=int, help=argparse.SUPPRESS)
     export = subs.add_parser("export", parents=[common])
     export.add_argument("--study")
+    export.add_argument("--format", choices=("json", "csv"), default="json")
     for cmd in ("run", "bench"):
         sub = subs.add_parser(cmd, parents=[common])
         sub.add_argument("--model")
@@ -109,8 +110,14 @@ def main():
             )
         elif args.cmd == "export":
             store = Store(args.data)
-            print(json.dumps(store.export(args.study), ensure_ascii=False, indent=2))
-            store.close()
+            try:
+                if args.study and not store.studies(study_id=args.study):
+                    raise Invalid("Unknown experiment")
+                sys.stdout.buffer.writelines(store.chunks(args.format, args.study))
+                if args.format == "json":
+                    sys.stdout.buffer.write(b"\n")
+            finally:
+                store.close()
         else:
             run_cli(args)
     except (Invalid, OSError) as e:

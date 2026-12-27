@@ -144,9 +144,24 @@ def latency(lang):
     save("latency-" + lang + ".svg", 1120, 460, title, "\n".join(scene))
 
 
+def replay_link(lang):
+    label = "离线回放" if lang == "zh" else "Open replay"
+    width = 220 if lang == "zh" else 252
+    save(
+        "try-" + lang + ".svg",
+        width,
+        68,
+        label,
+        f"""<rect x="1" y="1" width="{width - 2}" height="66" rx="13" fill="#142535" stroke="#456479" stroke-width="2"/>
+    <path d="M29 20l22 14-22 14z" fill="{MINT}"/>
+    {txt((width + 47) / 2, 43, label, 25, WHITE, 640, "middle")}""",
+    )
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True, parents=True)
     for version in ["en", "zh"]:
         banner(version)
         download(version)
+        replay_link(version)
         latency(version)

@@ -1,4 +1,27 @@
-# MLX HUD 1.1 实测
+# MLX HUD 实测
+
+## 1.2 导出开销与离线回放
+
+在临时 SQLite 数据库中循环使用原始 M2 测量行构成 4,096 条记录。每版预热一次，再对相同工作量计时七次，另一次用 `tracemalloc` 测 Python 分配峰值。JSON 约 5.48 MB，CSV 约 1.12 MB。测量范围为读取和序列化核心，不含客户端传输、输出写盘、完整进程常驻内存或 GPU 推理。
+
+| 指标 | 1.1.0 | 1.2.0 |
+|---|---:|---:|
+| JSON 处理时间中位数 | 103.56 ms | 6.87 ms |
+| JSON 峰值分配 | 38,206,641 B | 217,587 B |
+| CSV 处理时间中位数 | 71.12 ms | 74.33 ms |
+| CSV 峰值分配 | 19,371,714 B | 345,836 B |
+
+JSON 直接沿用数据库中已序列化的请求记录。CSV 先收集历史版本出现过的列名，再写出逐行结果。桌面与网页端先在后台准备一致的下载快照，超过 256 KiB 后使用临时文件，完成后关闭。这样慢速下载不会持续占用数据库读事务。CLI 直接按块写到标准输出。
+
+[原始报告](benchmarks/export-overhead.json) · [基准脚本](../scripts/bench_export.py) · [离线回放截图](readme/replay-zh.png)
+
+```sh
+.venv/bin/python scripts/bench_export.py --repeat 7 --output export-1.2.json
+.venv/bin/python scripts/bench_export.py --repeat 7 --root /path/to/v1.1.0 --output export-1.1.json
+```
+
+## 1.1 前缀复用与监控开销
+
 
 2026-12-27，Apple M2、16 GiB、macOS 27.3.1、MLX 0.33.0、MLX-LM 0.32.2。推理测量使用 4-bit Qwen3 4B。下方分开报告模型推理和面板自身的开销。
 

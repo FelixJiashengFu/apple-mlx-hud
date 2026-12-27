@@ -3,14 +3,16 @@
 import argparse
 import hashlib
 import json
+import plistlib
 import subprocess
+import tomllib
 import zipfile
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
 OUT = BASE / "dist"
 APP = BASE / "MLX HUD.app"
-VERSION = "1.1.0"
+VERSION = tomllib.loads((BASE / "pyproject.toml").read_text())["project"]["version"]
 
 
 def files(folder):
@@ -113,7 +115,18 @@ def main():
     prefix = json.loads((BASE / "mlx_hud/web/demo-prefix.json").read_text())
     measured = json.loads((BASE / "docs/benchmarks/prefix-repeated.json").read_text())
     assert prefix["studies"] == measured["studies"]
+    if __package__:
+        from .build_replay import build
+    else:
+        from build_replay import build
+    with (app / "Contents/Info.plist").open("rb") as f:
+        if plistlib.load(f)["CFBundleShortVersionString"] != VERSION:
+            raise ValueError("Version mismatch in native bundle")
+    viewer = build(OUT)
+    with viewer.open("rb") as f:
+        viewer_hash = hashlib.file_digest(f, "sha256").hexdigest()
     checks = [
+        viewer_hash + "  " + viewer.name,
         archive(f"apple-mlx-hud-{VERSION}-source", source()),
         archive(f"MLX-HUD-{VERSION}-macOS-arm64", binary(app)),
         archive(f"MLX-HUD-{VERSION}-M2-benchmarks", measurements()),

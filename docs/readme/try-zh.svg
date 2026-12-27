@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 68" width="220" height="68" role="img" aria-label="离线回放">
+<title>离线回放</title>
+<rect x="1" y="1" width="218" height="66" rx="13" fill="#142535" stroke="#456479" stroke-width="2"/>
+    <path d="M29 20l22 14-22 14z" fill="#63efbf"/>
+    <text x="133.5" y="43" fill="#f3f7fb" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="640" text-anchor="middle" letter-spacing="0">离线回放</text>
+</svg>
