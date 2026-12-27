@@ -10,6 +10,8 @@ final class HUDApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
     private var previous: NSRect?
     private var ending = false
     private var compactItem: NSMenuItem!
+    private var backing: NSView?
+    private let shade = NSColor(srgbRed: 0.031, green: 0.043, blue: 0.067, alpha: 1)
     private let data = ProcessInfo.processInfo.environment["MLX_HUD_DATA"].map {
         URL(fileURLWithPath: $0, isDirectory: true)
     } ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".mlx-hud")
@@ -20,20 +22,34 @@ final class HUDApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x:0,y:0,width:1300,height:850)
         let size = NSSize(width: min(1320, screen.width - 50), height: min(923, screen.height - 58))
         window = NSWindow(contentRect: NSRect(origin:.zero,size:size),
-                          styleMask:[.titled,.closable,.resizable,.miniaturizable],
+                          styleMask:[.titled,.closable,.resizable,.miniaturizable,.fullSizeContentView],
                           backing:.buffered, defer:false)
         window.title = "MLX HUD"
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        // An empty unified toolbar centers the window buttons on the page's glass bar.
+        window.toolbar = NSToolbar()
+        window.toolbarStyle = .unified
+        window.titlebarSeparatorStyle = .none
         window.minSize = NSSize(width: 780, height: 565)
-        window.backgroundColor = NSColor(srgbRed: 0.061, green: 0.075, blue: 0.097, alpha: 1)
+        window.backgroundColor = shade
         window.isReleasedWhenClosed = false
         let config = WKWebViewConfiguration()
         config.userContentController.add(self, name:"compact")
         config.userContentController.add(self, name:"chooseModelFolder")
+        config.userContentController.add(self, name:"dragWindow")
+        config.userContentController.addUserScript(WKUserScript(
+            source:"document.documentElement.classList.add('native')",
+            injectionTime:.atDocumentStart,forMainFrameOnly:true))
         web = WKWebView(frame:.zero,configuration:config)
         web.uiDelegate = self
         web.navigationDelegate = self
         web.underPageBackgroundColor = window.backgroundColor
-        window.contentView = web
+        web.autoresizingMask = [.width,.height]
+        let root = NSView(frame:NSRect(origin:.zero,size:size))
+        web.frame = root.bounds
+        root.addSubview(web)
+        window.contentView = root
         let loading = NSTextField(labelWithString:"MLX HUD   ·   正在连接本机服务…")
         loading.identifier = .init("loading")
         loading.textColor = .secondaryLabelColor
@@ -140,6 +156,33 @@ final class HUDApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
         if service.isRunning { service.terminate() }
     }
 
+    /// The page turns transparent in the compact view, so the system glass shows the desktop through it.
+    private func glass(_ enabled: Bool) {
+        backing?.removeFromSuperview()
+        backing = nil
+        web.setValue(!enabled, forKey:"drawsBackground")
+        web.underPageBackgroundColor = enabled ? .clear : shade
+        window.isOpaque = !enabled
+        window.backgroundColor = enabled ? .clear : shade
+        window.toolbar?.isVisible = !enabled
+        guard enabled, let root = window.contentView else { return }
+        let panel: NSView
+        if #available(macOS 26.0, *) {
+            let view = NSGlassEffectView(frame:root.bounds)
+            view.cornerRadius = 18
+            view.tintColor = shade.withAlphaComponent(0.55)
+            panel = view
+        } else {
+            let view = NSVisualEffectView(frame:root.bounds)
+            view.material = .hudWindow
+            view.state = .active
+            panel = view
+        }
+        panel.autoresizingMask = [.width,.height]
+        root.addSubview(panel,positioned:.below,relativeTo:web)
+        backing = panel
+    }
+
     private func compact(_ enabled: Bool) {
         guard enabled != (previous != nil) else {return}
         if enabled {
@@ -149,15 +192,17 @@ final class HUDApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
                 return
             }
             previous = window.frame
-            window.minSize = NSSize(width:340,height:225)
+            glass(true)
+            window.minSize = NSSize(width:340,height:200)
             let screen = window.screen?.visibleFrame ?? window.frame
-            let rect = NSRect(x:screen.maxX-400,y:screen.maxY-255,width:380,height:232)
+            let rect = NSRect(x:screen.maxX-400,y:screen.maxY-229,width:380,height:206)
             window.setFrame(rect,display:true,animate:true)
             window.level = .floating
             window.collectionBehavior = [.canJoinAllSpaces,.fullScreenAuxiliary]
             window.title = "MLX HUD · 置顶"
         } else if let old = previous {
             previous = nil
+            glass(false)
             window.level = .normal
             window.collectionBehavior = [.fullScreenPrimary]
             window.minSize = NSSize(width:780,height:565)
@@ -193,6 +238,9 @@ final class HUDApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
         guard message.frameInfo.isMainFrame, trusted(message.frameInfo.request.url) else { return }
         if message.name=="compact", let on=message.body as? Bool {
             compact(on)
+        } else if message.name=="dragWindow" {
+            guard let event = NSApp.currentEvent else { return }
+            if message.body as? Int == 2 { window.performZoom(nil) } else { window.performDrag(with:event) }
         } else if message.name=="chooseModelFolder" {
             let open = NSOpenPanel()
             open.canChooseFiles = false

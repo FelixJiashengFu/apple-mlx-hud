@@ -20,6 +20,7 @@ import {
 import { icon } from './icons.js'
 import { examples, mountReplay } from './replay.js'
 import { draw, spark } from './charts.js'
+import { glide, material, mountGlass, systemPrefersSolid } from './glass.js'
 import { compareGrid, studyBody } from './lab.js'
 import {
   button,
@@ -40,6 +41,7 @@ const $ = (s) => document.querySelector(s)
 const $$ = (s) => [...document.querySelectorAll(s)]
 const sheet = $('#sheet')
 const navs = ['monitor', 'lab', 'history', 'mini']
+const glass = mountGlass($('#main'), '.card, .progress, .prefix-strip, .mini-card')
 const ui = {
   tab: navs.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'monitor',
   model: localStorage.getItem('model') || '',
@@ -111,6 +113,14 @@ function top() {
       ${iconBtn('mini', 'window', t('迷你窗口', 'Compact mode'), 'ghost')}
       ${iconBtn('settings', 'tune', t('设置与模型', 'Settings and models'), 'ghost')}
     </div>`
+  glide($('#top nav'), 'nav')
+}
+// Call after replacing markup: place the lenses, and redraw the glass if a panel moved.
+function settle() {
+  document.body.classList.toggle('measuring', Boolean(state.active))
+  glide($('#top nav'), 'nav')
+  $$('.seg').forEach((el) => glide(el, el.dataset.key || (el.closest('dialog') ? 'wide' : 'trace')))
+  glass.refresh()
 }
 function titleActions(isLab = false) {
   const a = state.active
@@ -331,6 +341,7 @@ function trace(row, id = 'trace') {
 }
 function renderCharts() {
   $$('.graph').forEach((g) => draw(g, plotRows.get(g.id) || {}, ui.kind, ui.focus))
+  settle()
 }
 function resources() {
   const host = state.host || {}, d = state.device
@@ -534,7 +545,9 @@ function sync() {
 async function refreshState() {
   const n = ++syncNo
   const data = await (await request('/api/state?view=' + ui.tab)).json()
-  if (n !== syncNo) return
+  if (n === syncNo) adopt(data)
+}
+function adopt(data) {
   const previous = state?.studies.find((s) => s.id === ui.study && s.status === 'done' && s.pairs)
   if (previous) data.studies = data.studies.map((s) => s.id === previous.id ? previous : s)
   state = data
@@ -557,7 +570,7 @@ function tick(phaseChanged = false) {
       $('#prefix-info').innerHTML = prefixStrip(r)
       $('#plot-card').innerHTML = trace(r)
       renderCharts()
-    }
+    } else settle()
     return
   }
   if (!r || pendingPaint || document.hidden) return
@@ -581,11 +594,15 @@ document.addEventListener('visibilitychange', () => {
   }
 })
 function connect() {
-  stream = new EventSource('/api/events')
+  stream = new EventSource('/api/events?view=' + ui.tab)
   stream.onmessage = async (ev) => {
     const data = JSON.parse(ev.data)
     if (data.event === 'ready') {
       ui.online = true
+      if (data.view === ui.tab) {
+        syncNo++
+        return adopt(data.state)
+      }
       return sync().catch((err) => toast(err.message))
     }
     if (!state) return
@@ -799,6 +816,8 @@ function report(msg) {
 }
 function runForm(bench, custom = {}) {
   if (!state.models.length) return settings()
+  // The worker imports MLX while the form is open. No weights are read until a job is submitted.
+  if (!state.active) request('/api/warm', {}).catch(() => {})
   const cfg = {
     model: ui.model,
     mode: bench ? (state.models.length >= 2 ? 'draft' : 'kv') : 'native',
@@ -1343,6 +1362,7 @@ function settings() {
         ),
       )
     }
+    <div class="section">${subTitle('window', t('外观', 'Appearance'))}${appearance()}</div>
     <div class="section">${subTitle('chip', t('推理进程', 'Worker'))}
     ${kv(t('当前驻留', 'Loaded'), esc(state.resident?.model || t('无', 'None')))}
     ${
@@ -1368,6 +1388,26 @@ function settings() {
     </div><div class="form-actions">${button('guide', icon('book') + t('指标说明', 'Metrics'), 'secondary')}
     ${button('sample', icon('lab') + t('实测示例', 'Sample data'), 'secondary')}</div>`,
   )
+}
+function appearance() {
+  const now = material()
+  const names = { auto: t('跟随系统', 'System'), glass: t('液态玻璃', 'Liquid glass'), solid: t('纯色', 'Solid') }
+  const options = Object.entries(names).map(([id, name]) =>
+    button('material:' + id, name, '', `aria-pressed="${now === id}"`)
+  ).join('')
+  return `<div class="choice"><span>${t('面板材质', 'Panel material')}</span>
+    <div class="seg" data-key="material" role="group" aria-label="${
+    t('面板材质', 'Panel material')
+  }">${options}</div></div>${
+    now === 'auto' && systemPrefersSolid()
+      ? note(
+        t(
+          '系统已开启“降低透明度”或“增强对比度”，因此显示纯色。选“液态玻璃”只改变这个应用。',
+          'Your system reduces transparency or increases contrast, so panels are solid. Choosing liquid glass affects this app only.',
+        ),
+      )
+      : ''
+  }`
 }
 function apiDialog() {
   const url = location.origin + '/v1'
@@ -1660,6 +1700,13 @@ async function action(el) {
       await sync()
       if (!sheet.open && op === 'release') toast(t('模型内存已释放', 'Model unloaded'))
       return
+    case 'material': {
+      glass.choose(arg)
+      const at = sheet.scrollTop
+      settings()
+      sheet.scrollTop = at
+      return
+    }
     case 'focus-time':
       ui.focus = !ui.focus
       $$('.focus-time').forEach((node) => node.setAttribute('aria-pressed', String(ui.focus)))
@@ -1679,6 +1726,12 @@ document.addEventListener('click', (e) => {
   if (el) action(el).catch((err) => report(err.message))
   else if (e.target.closest('[data-row]') && !e.target.closest('input')) {
     detail(e.target.closest('[data-row]').dataset.row).catch((err) => report(err.message))
+  }
+})
+// The Mac window has no title bar of its own. Drag it by the empty part of the glass bar.
+$('header').addEventListener('mousedown', (e) => {
+  if (e.button === 0 && !e.target.closest('a,button')) {
+    globalThis.webkit?.messageHandlers?.dragWindow?.postMessage(e.detail)
   }
 })
 document.addEventListener('keydown', (e) => {

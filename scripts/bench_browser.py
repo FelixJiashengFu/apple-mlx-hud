@@ -47,6 +47,9 @@ async def main():
             page.on("pageerror", lambda e: errors.append(str(e)))
             cdp = await page.context.new_cdp_session(page)
             await cdp.send("Performance.enable")
+            # Measure the full material, whatever this Mac's accessibility settings are.
+            clear = {"name": "prefers-reduced-transparency", "value": "no-preference"}
+            await cdp.send("Emulation.setEmulatedMedia", {"features": [clear]})
 
             async def snap():
                 return {

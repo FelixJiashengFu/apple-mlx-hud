@@ -64,7 +64,7 @@ def build(destination):
     data = json.dumps(recordings(), separators=(",", ":"), ensure_ascii=False).replace(
         "<", "\\u003c"
     )
-    style = "\n".join((WEB / f).read_text() for f in ("style.css", "replay.css"))
+    style = "\n".join((WEB / f).read_text() for f in ("style.css", "replay.css", "glass.css"))
     mark = (
         (WEB / "mark.svg")
         .read_text()

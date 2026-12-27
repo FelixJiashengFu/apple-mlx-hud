@@ -26,7 +26,7 @@
 "./MLX HUD.app/Contents/Resources/runtime/bin/python3.12" -s -B scripts/fetch_models.py
 ```
 
-下载后在设置里点「重新扫描」。选择「对照实验 → 新建实验」，主模型选 4B，草稿选 0.6B。参考数据在 `measurements/`。本地历史保存在 `~/.mlx-hud/profiles.sqlite3`，不保存提示词和回答正文。
+下载后在设置里点「重新扫描」。选择「对照实验 → 新建实验」，主模型选 4B，草稿选 0.6B。参考数据在 `measurements/`。本地历史保存在 `~/.mlx-hud/profiles.sqlite3`，不保存提示词和回答正文。备份这个文件前请先退出应用，或改用「导出」。
 
 ## Command line
 
