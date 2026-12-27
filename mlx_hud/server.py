@@ -52,9 +52,11 @@ async def local(request, handler):
 
 
 async def headers(request, res):
+    # Interface files revalidate by ETag. Measurements are never written to the browser cache.
+    fixed = isinstance(res, web.FileResponse)
     res.headers.update(
         {
-            "Cache-Control": "no-store",
+            "Cache-Control": "no-cache" if fixed else "no-store",
             "X-Content-Type-Options": "nosniff",
             "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; "
             "object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
@@ -80,21 +82,25 @@ async def asset(request):
         "demo-traces.json",
         "replay.js",
         "replay.css",
+        "glass.js",
+        "glass.css",
     }:
         raise web.HTTPNotFound()
     return web.FileResponse(ROOT / name)
 
 
-async def state(request):
-    view = request.query.get("view")
+def view_state(service, view):
     limit = {"monitor": 32, "mini": 1, "lab": 1}.get(view, 500)
+    return dict(
+        **service.snapshot(limit, view=view),
+        version=__version__,
+        tasks={k: v[0] for k, v in TASKS.items()} if view != "mini" else {},
+    )
+
+
+async def state(request):
     return web.json_response(
-        dict(
-            **request.app[SERVICE].snapshot(limit, view=view),
-            version=__version__,
-            tasks={k: v[0] for k, v in TASKS.items()} if view != "mini" else {},
-        ),
-        dumps=encode,
+        view_state(request.app[SERVICE], request.query.get("view")), dumps=encode
     )
 
 
@@ -149,9 +155,13 @@ async def events(request):
     )
     await res.prepare(request)
     client = asyncio.Queue(maxsize=64)
+    ready = {"event": "ready"}
+    if view := request.query.get("view"):
+        # Taken in the same step as the subscription, so no event can fall between the two.
+        ready.update(view=view, state=view_state(service, view))
     service.clients.add(client)
     try:
-        await res.write(b'data: {"event":"ready"}\n\n')
+        await res.write(("data: " + encode(ready) + "\n\n").encode())
         while (packet := await client.get()) is not None:
             await res.write(packet)
     except (ConnectionError, asyncio.CancelledError):
@@ -169,6 +179,8 @@ async def action(request):
             return failure("Request is no longer active", 409)
     elif op == "release":
         await service.release()
+    elif op == "warm":
+        await service.warm()
     elif op == "rescan":
         if service.active:
             raise Busy()
@@ -339,7 +351,7 @@ def create_app(service):
             web.get("/api/requests/{key}", details),
             web.get("/api/studies/{key}", experiment),
             web.get("/api/export.{fmt:csv|json}", export),
-            web.post("/api/{op:stop|release|rescan}", action),
+            web.post("/api/{op:stop|release|rescan|warm}", action),
             web.post("/api/{kind:run|bench}", interactive),
             web.get("/v1/models", models),
             web.post("/v1/chat/completions", completion),

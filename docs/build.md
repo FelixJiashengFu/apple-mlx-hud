@@ -66,6 +66,7 @@ python3 tests/api_reuse.py --port 18471
 python3 tests/client_smoke.py --port 18471 --idle-check
 .venv/bin/python scripts/build_replay.py
 python3 tests/ui_replay.py
+python3 tests/ui_glass.py
 ```
 
 参见 [1.1 性能实验](performance.md) 中的指标、基线、原始数据和复现命令。

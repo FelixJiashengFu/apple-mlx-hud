@@ -6,7 +6,7 @@ import json
 import sqlite3
 import tempfile
 import time
-from contextlib import closing
+from contextlib import closing, suppress
 from functools import lru_cache
 from pathlib import Path
 
@@ -149,6 +149,12 @@ class Store:
             db = root / "profiles.sqlite3"
         self.path = db if folder else None
         self.db = sqlite3.connect(db)
+        if folder:
+            # Readers (exports, the CLI) no longer hold up a result being saved. Keep the
+            # previous journal if another process or the file system prevents the switch.
+            with suppress(sqlite3.OperationalError):
+                self.db.execute("PRAGMA journal_mode=WAL")
+                self.db.execute("PRAGMA synchronous=NORMAL")
         self.db.executescript("""
           CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, created REAL, study_id TEXT, summary TEXT, body TEXT);
           CREATE TABLE IF NOT EXISTS studies(id TEXT PRIMARY KEY, created REAL, body TEXT);

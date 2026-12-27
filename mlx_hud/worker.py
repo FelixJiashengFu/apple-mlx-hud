@@ -27,14 +27,19 @@ def main():
 
     signal.signal(signal.SIGUSR1, stop)
     with contextlib.redirect_stdout(sys.stderr):
-        engine = None
+        # Import MLX before reading a job, so a worker started early is ready when one arrives.
+        engine = unavailable = None
+        try:
+            engine = Engine()
+        except Exception as exc:  # noqa: BLE001 -- reported to the first job below
+            unavailable = exc
         for line in sys.stdin:
             cancelled = False
             try:
                 cmd = json.loads(line)
-                emit("phase", phase="initializing" if engine is None else "preparing")
-                if engine is None:
-                    engine = Engine()
+                emit("phase", phase="preparing")
+                if unavailable:
+                    raise unavailable
                 engine.run(cmd, emit, check)
                 emit("complete", status="done", retained=engine.prefix.info())
             except Cancelled:

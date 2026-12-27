@@ -10,6 +10,8 @@ from contextlib import suppress
 from pathlib import Path
 from time import monotonic, time
 
+import psutil
+
 from .catalog import default_model, discover, public_catalog
 from .host import Monitor, hardware
 from .jobs import identifier, validate
@@ -34,6 +36,7 @@ class Runtime:
         self.clients = set()
         self._gaps = []
         self.active = self.resident = self.worker = self.task = None
+        self._spawning = asyncio.Lock()
         self.last_used = monotonic()
         self.signalled = False
         self.ready = False
@@ -77,9 +80,10 @@ class Runtime:
     async def clock(self):
         while True:
             if self.clients or self.active or self.point is None:
-                point = self.host.sample()
-                self.point = point
-                self.publish("host", point=point)
+                # A failed reading must not end this task. It also releases idle weights.
+                with suppress(OSError, RuntimeError, psutil.Error):
+                    self.point = self.host.sample()
+                    self.publish("host", point=self.point)
             if (
                 self.worker
                 and not self.active
@@ -92,10 +96,11 @@ class Runtime:
             await asyncio.sleep(1)
 
     async def release(self):
-        if self.active:
-            raise Busy()
-        proc, self.worker = self.worker, None
-        self.resident = None
+        async with self._spawning:
+            if self.active:
+                raise Busy()
+            proc, self.worker = self.worker, None
+            self.resident = None
         if proc is not None and proc.returncode is None:
             proc.stdin.close()
             try:
@@ -105,6 +110,31 @@ class Runtime:
                     proc.terminate()
                 await proc.wait()
         self.publish("refresh")
+
+    async def _ensure_worker(self):
+        """Start at most one worker. Return whether this call created it."""
+        async with self._spawning:
+            if self.worker and self.worker.returncode is None:
+                return False
+            self.worker = await asyncio.create_subprocess_exec(
+                sys.executable,
+                "-s",
+                "-B",
+                "-u",
+                "-m",
+                "mlx_hud.worker",
+                stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.PIPE,
+                cwd=Path(__file__).resolve().parent.parent,
+                limit=2**21,
+                env={**os.environ, "HF_HUB_OFFLINE": "1", "TOKENIZERS_PARALLELISM": "false"},
+            )
+            return True
+
+    async def warm(self):
+        """Import MLX ahead of a likely job. Weights stay on disk until one is submitted."""
+        if not self.active and await self._ensure_worker():
+            self.last_used = monotonic()
 
     def cancel(self, key):
         if self.active and self.active["key"] == key:
@@ -173,20 +203,9 @@ class Runtime:
         terminal = {"event": "complete", "status": "error", "message": "MLX process stopped"}
         study = None
         try:
-            if not self.worker or self.worker.returncode is not None:
-                self.worker = await asyncio.create_subprocess_exec(
-                    sys.executable,
-                    "-s",
-                    "-B",
-                    "-u",
-                    "-m",
-                    "mlx_hud.worker",
-                    stdin=asyncio.subprocess.PIPE,
-                    stdout=asyncio.subprocess.PIPE,
-                    cwd=Path(__file__).resolve().parent.parent,
-                    limit=2**21,
-                    env={**os.environ, "HF_HUB_OFFLINE": "1", "TOKENIZERS_PARALLELISM": "false"},
-                )
+            if await self._ensure_worker():
+                self.active["phase"] = "initializing"
+                self.publish("phase", active=self.active)
             proc = self.worker
             proc.stdin.write((encode(job) + "\n").encode())
             await proc.stdin.drain()

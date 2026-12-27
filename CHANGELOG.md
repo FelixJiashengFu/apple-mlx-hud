@@ -1,5 +1,16 @@
 # MLX HUD releases
 
+## [1.3.0](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.3.0) · 2026-12-27
+
+- Redraw the dashboard, offline viewer and Mac window in [liquid glass](docs/glass.md). Panels refract the backdrop in WebGL2, in Chrome and in the Mac app. The canvas is not redrawn while tokens arrive.
+- Follow the system's Reduce transparency and Increase contrast settings, or choose the panel material in Settings.
+- Import MLX while the run form is open. With the form open for two seconds, the median from submit to first text on a fresh worker fell from 2,066 ms to 909 ms (Qwen3 0.6B, M2, three runs each).
+- Keep saving results while an export reads the history. During a CSV export of 4,096 rows, saving one result took a median of 81 ms before and 0.2 ms now. The database uses write-ahead logging.
+- Let the browser revalidate interface files. A reload transfers 6 KB instead of 172 KB. The first load takes about 11 ms longer because it compiles the glass shader.
+- Keep the resource monitor and idle release running after a failed sensor reading.
+
+仪表盘、离线回放和桌面窗口改用[液态玻璃](docs/glass.md)，可在设置里切换面板材质。填写运行表单时提前导入 MLX，首次推理更快出字。导出历史时不再阻塞结果写入。详见[发布说明](docs/releases/v1.3.0.md)。
+
 ## [1.2.0](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.2.0) · 2026-12-27
 
 - Replay 24 pairs from seven measured Apple M2 experiments with a common time axis. Step by token, jump to either first token and compare completion times.

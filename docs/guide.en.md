@@ -1,10 +1,10 @@
 # MLX HUD developer guide
 
-[English README](../README.en.md) · [中文构建说明](build.md) · [测量口径](measurements.md) · [Release v1.2.0](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.2.0)
+[English README](../README.en.md) · [中文构建说明](build.md) · [测量口径](measurements.md) · [Release v1.3.0](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.3.0)
 
 ## Replay a pair locally
 
-Open **Settings → Sample data** in the Mac app, or download the [portable HTML replay](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.2.0/MLX-HUD-1.2.0-Replay.html). Each lane starts at zero. Hatching marks the first-token wait. The cursor starts when the faster side finishes. The time ratio at the top describes the selected pair. The summary below covers the whole study. The viewer reads matched JSON exports with both complete runs, including their original timestamps. A single unpaired request and CSV files lack the necessary pair metadata.
+Open **Settings → Sample data** in the Mac app, or download the [portable HTML replay](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-Replay.html). Each lane starts at zero. Hatching marks the first-token wait. The cursor starts when the faster side finishes. The time ratio at the top describes the selected pair. The summary below covers the whole study. The viewer reads matched JSON exports with both complete runs, including their original timestamps. A single unpaired request and CSV files lack the necessary pair metadata.
 
 Run `./mlx-hud export --study STUDY_ID > pair.json` to limit an export to one experiment. The CLI also accepts `--format csv`. Large HTTP downloads use a temporary snapshot so slow clients never hold a read transaction. JSON is read incrementally, and the CSV writer looks for fields across all included versions. [Export benchmark](benchmarks/export-overhead.json).
 

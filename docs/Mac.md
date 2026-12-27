@@ -8,7 +8,7 @@
 
 首次运行会显示来自 Apple M2 的实测轨迹。已有记录时，点「最近请求 → 回放」或「设置 → 实测示例」。进入完整回放可打开最大 32 MiB 的配对 JSON，拖动时间轴或按方向键逐个检查生成时刻。回放是只读的。大记录库建议单独导出某一组实验。
 
-[下载独立 HTML 回放](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.2.0/MLX-HUD-1.2.0-Replay.html) 可在无需安装本应用的电脑上浏览实测结果。The offline viewer accepts a paired JSON export of up to 32 MiB. It runs in the browser without sending your file to a server.
+[下载独立 HTML 回放](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-Replay.html) 可在无需安装本应用的电脑上浏览实测结果。The offline viewer accepts a paired JSON export of up to 32 MiB. It runs in the browser without sending your file to a server.
 
 ## 相同材料连续提问
 
@@ -26,7 +26,7 @@
 "./MLX HUD.app/Contents/Resources/runtime/bin/python3.12" -s -B scripts/fetch_models.py
 ```
 
-下载后在设置里点「重新扫描」。选择「对照实验 → 新建实验」，主模型选 4B，草稿选 0.6B。参考数据在 `measurements/`。本地历史保存在 `~/.mlx-hud/profiles.sqlite3`，不保存提示词和回答正文。
+下载后在设置里点「重新扫描」。选择「对照实验 → 新建实验」，主模型选 4B，草稿选 0.6B。参考数据在 `measurements/`。本地历史保存在 `~/.mlx-hud/profiles.sqlite3`，不保存提示词和回答正文。备份这个文件前请先退出应用，或改用「导出」。
 
 ## Command line
 

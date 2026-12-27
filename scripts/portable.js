@@ -1,9 +1,11 @@
 // Bundled offline. This entry point never imports the HTTP/SSE application.
 import { en, switchLanguage, t } from '../mlx_hud/web/copy.js'
+import { mountGlass } from '../mlx_hud/web/glass.js'
 import { examples, mountReplay } from '../mlx_hud/web/replay.js'
 const el = (id) => document.getElementById(id)
 const { studies, traces } = JSON.parse(el('measurements').textContent)
 const app = mountReplay(el('viewer'), examples(studies, traces))
+mountGlass(el('viewer'), '.card')
 function words() {
   document.documentElement.lang = en ? 'en' : 'zh-CN'
   el('subtitle').textContent = t('离线回放', 'Offline replay')
