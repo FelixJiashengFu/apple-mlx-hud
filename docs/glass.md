@@ -2,7 +2,7 @@
 
 [English below](#english)
 
-![Mac 窗口。背景线条在面板边缘弯折，在面板内部散开。](glass.png)
+![Mac 窗口。背景线条在面板边缘弯折，在面板内部散开。](mac.png)
 
 面板由 [`glass.js`](../mlx_hud/web/glass.js) 和 [`glass.css`](../mlx_hud/web/glass.css) 绘制，MIT 许可，无依赖，不加载外部资源。
 

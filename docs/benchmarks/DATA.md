@@ -2,7 +2,7 @@
 
 **2026-12-27** · Apple M2 · 16 GiB · macOS 27.3.1 · MLX 0.33.0 · MLX-LM 0.32.2
 
-[中文测试方法](https://github.com/FelixJiashengFu/apple-mlx-hud/blob/v1.2.0/docs/performance.md) · [English methods](https://github.com/FelixJiashengFu/apple-mlx-hud/blob/v1.2.0/docs/guide.en.md)
+[中文测试方法](https://github.com/FelixJiashengFu/apple-mlx-hud/blob/v1.3.0/docs/performance.md) · [English methods](https://github.com/FelixJiashengFu/apple-mlx-hud/blob/v1.3.0/docs/guide.en.md)
 
 The standalone ZIP keeps JSON and CSV files in `data/` and both SVG comparisons in `charts/`. In the repository, the data files are next to this document. The following groups are independent. Do not pool their timing baselines.
 
@@ -22,4 +22,4 @@ The standalone ZIP keeps JSON and CSV files in `data/` and both SVG comparisons 
 
 **单位。** 除以秒记录的 Unix 时间戳外，耗时使用毫秒。内存以字节记录，整机 GPU 能量估计以焦耳记录。每对先用 A 耗时除以 B 耗时，再取比值中位数。大于 1 倍表示 B 更快。`check` 表示是否与参考答案逐字一致，空值表示没有参考答案。
 
-The records exclude prompts, answer text and model weights. The presets and exact references are in [jobs.py](https://github.com/FelixJiashengFu/apple-mlx-hud/blob/v1.2.0/mlx_hud/jobs.py).
+The records exclude prompts, answer text and model weights. The presets and exact references are in [jobs.py](https://github.com/FelixJiashengFu/apple-mlx-hud/blob/v1.3.0/mlx_hud/jobs.py).

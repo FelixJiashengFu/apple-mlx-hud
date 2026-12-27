@@ -8,7 +8,7 @@
 
 首次运行会显示来自 Apple M2 的实测轨迹。已有记录时，点「最近请求 → 回放」或「设置 → 实测示例」。进入完整回放可打开最大 32 MiB 的配对 JSON，拖动时间轴或按方向键逐个检查生成时刻。回放是只读的。大记录库建议单独导出某一组实验。
 
-[下载独立 HTML 回放](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.2.0/MLX-HUD-1.2.0-Replay.html) 可在无需安装本应用的电脑上浏览实测结果。The offline viewer accepts a paired JSON export of up to 32 MiB. It runs in the browser without sending your file to a server.
+[下载独立 HTML 回放](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-Replay.html) 可在无需安装本应用的电脑上浏览实测结果。The offline viewer accepts a paired JSON export of up to 32 MiB. It runs in the browser without sending your file to a server.
 
 ## 相同材料连续提问
 
