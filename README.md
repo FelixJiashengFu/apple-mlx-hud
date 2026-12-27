@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <strong>简体中文</strong>　·　<a href="README.en.md">English</a>　 ·　<a href="#开始使用">开始使用</a>　·　<a href="#apple-m2-实测">M2 实测</a>　·　<a href="#接入本地-api">本地 API</a>
+  <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="#开始使用">开始使用</a> · <a href="#apple-m2-实测">M2 实测</a> · <a href="#接入本地-api">API</a>
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.1.0"><strong>v1.1.0 发布说明</strong></a>　 ·　macOS 15+　 ·　<a href="LICENSE">MIT</a>　 ·　<a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.1.0/SHA256SUMS.txt">SHA-256</a>
+  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.1.0"><strong>v1.1.0 发布说明</strong></a> · macOS 15+ · <a href="LICENSE">MIT</a> · <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.1.0/SHA256SUMS.txt">SHA-256</a>
 </p>
 
 **模型迟迟不开口，时间花在哪儿？** MLX HUD 把一条 [MLX-LM](https://github.com/ml-explore/mlx-lm) 请求拆成首 Token 等待和后续生成。你可以逐点查看出词间隔、KV 缓存和内存峰值，再用同一个问题跑两组设置，核对哪组更快、回答有没有变。
@@ -70,7 +70,7 @@ uv pip install --python .venv/bin/python -r requirements-macos.txt
 
 在 16 GiB 的 M2 上，Qwen3 4B 4-bit 读取一份 64 行的合成光谱仪记录。先问 S043，再换四个行号。每个新问题都先复用上文，然后用空缓存完整重算。八份回答全部匹配参考行。
 
-[![四个问题的推理总耗时对照。复用约需 1.02 至 1.13 秒，完整预填约需 8.37 至 11.89 秒。配对加速比中位数为 8.22 倍。](docs/readme/latency-zh.svg)](docs/benchmarks/prefix-changed.json)
+[![四个问题的推理总耗时对照。复用约需 1.02 至 1.13 秒，完整预填约需 8.37 至 11.89 秒。配对加速比中位数为 8.22 倍。](docs/readme/latency-zh.svg)](docs/readme/latency-zh.svg)
 
 | 4 对请求的中位数 | 完整预填 | 前缀复用 |
 |:--|--:|--:|
@@ -118,7 +118,7 @@ uv pip install --python .venv/bin/python -r requirements-macos.txt
 
 ## 一边用模型，一边看轨迹
 
-<img align="right" src="docs/mini.png" width="295" alt="Mac 置顶窗口，显示实时速度、首 Token、峰值内存和 GPU 利用率">
+<img align="right" src="docs/mini.png" width="36%" alt="Mac 置顶窗口，显示实时速度、首 Token、峰值内存和 GPU 利用率">
 
 - **置顶监控**　点顶部窗口图标。在编辑器中调用本地 API，也能看见正在生成的速度和内存。
 - **逐步看停顿**　打开「只看解码」，用方向键检查 Token 间隔。下方时间条始终保留首 Token 等待。
@@ -135,7 +135,14 @@ uv pip install --python .venv/bin/python -r requirements-macos.txt
 ```sh
 curl http://127.0.0.1:8471/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"Qwen3-4B-4bit","messages":[{"role":"user","content":"用一句话解释统一内存。"}],"max_tokens":96,"stream":true}'
+  -d '{
+    "model": "Qwen3-4B-4bit",
+    "messages": [
+      {"role": "user", "content": "用一句话解释统一内存。"}
+    ],
+    "max_tokens": 96,
+    "stream": true
+  }'
 ```
 
 <details>

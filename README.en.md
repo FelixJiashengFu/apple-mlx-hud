@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="README.md">简体中文</a>　·　<strong>English</strong>　·　<a href="#quick-start">Quick start</a>　·　<a href="#apple-m2-results">M2 results</a>　·　<a href="#local-api">Local API</a>
+  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="#quick-start">Quick&nbsp;start</a> · <a href="#apple-m2-results">M2&nbsp;results</a> · <a href="#local-api">API</a>
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.1.0"><strong>v1.1.0 release notes</strong></a>　·　macOS 15+　·　<a href="LICENSE">MIT</a>　·　<a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.1.0/SHA256SUMS.txt">SHA-256</a>
+  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.1.0"><strong>Release v1.1.0</strong></a> · macOS 15+ · <a href="LICENSE">MIT</a> · <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.1.0/SHA256SUMS.txt">SHA-256</a>
 </p>
 
 **Where did the wait go?** MLX HUD separates time to first token from the rest of an [MLX-LM](https://github.com/ml-explore/mlx-lm) request. Inspect gaps between tokens, KV allocation and peak memory. Then compare two configurations on the same input and check whether the answers changed.
@@ -70,7 +70,7 @@ You can skip the optional sensor build. GPU utilization and energy readings will
 
 Qwen3 4B at 4-bit precision read 64 rows of synthetic instrument data on a 16 GiB Apple M2. One request for S043 primed the cache. For each of four new questions, the model first reused the previous prefix, then repeated the question with an empty cache. All eight answers matched the reference rows exactly.
 
-[![Four paired inference times. Reuse took 1.02 to 1.13 seconds. Full prefill took 8.37 to 11.89 seconds. The median paired speedup was 8.22 times.](docs/readme/latency-en.svg)](docs/benchmarks/prefix-changed.json)
+[![Four paired inference times. Reuse took 1.02 to 1.13 seconds. Full prefill took 8.37 to 11.89 seconds. The median paired speedup was 8.22 times.](docs/readme/latency-en.svg)](docs/readme/latency-en.svg)
 
 | Median across four pairs | Full prefill | Prefix reuse |
 |:--|--:|--:|
@@ -118,7 +118,7 @@ These measurements cover the profiler itself. Startup time was essentially uncha
 
 ## Keep the trace in sight
 
-<img align="right" src="docs/readme/compact-en.png" width="295" alt="Compact mode with decode speed, first token, peak memory, GPU and system memory">
+<img align="right" src="docs/readme/compact-en.png" width="36%" alt="Compact mode with decode speed, first token, peak memory, GPU and system memory">
 
 - **Keep it on top.** Click the window icon in the desktop app to follow requests while working in an editor.
 - **Inspect pauses.** Use **Decode only** and press the arrow keys to examine individual gaps. The time bar keeps the full first-token wait in view.
@@ -135,7 +135,14 @@ Open **Local API** to copy the active base URL and model ID. The desktop app def
 ```sh
 curl http://127.0.0.1:8471/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"Qwen3-4B-4bit","messages":[{"role":"user","content":"Explain unified memory in one sentence."}],"max_tokens":96,"stream":true}'
+  -d '{
+    "model": "Qwen3-4B-4bit",
+    "messages": [
+      {"role": "user", "content": "Explain unified memory in one sentence."}
+    ],
+    "max_tokens": 96,
+    "stream": true
+  }'
 ```
 
 <details>
