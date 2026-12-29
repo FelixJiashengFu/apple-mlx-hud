@@ -140,6 +140,21 @@ async def main():
                                     ]
                                     assert expected == values, (i, j, action, expected, values)
                                 count += 1
+                                await loc('[data-replay="align-first"]').click()
+                                await loc("input[type=range]").press("Home")
+                                counts = await loc(".rp-count em").all_text_contents()
+                                assert all(int(n) >= 1 for n in counts)
+                                for k, side in enumerate("ab"):
+                                    raw = stamps[pair[side]["id"]]
+                                    if len(raw) < 2:
+                                        continue
+                                    longest = max(
+                                        range(1, len(raw)), key=lambda i: raw[i] - raw[i - 1]
+                                    )
+                                    await loc(f'[data-replay="gap-{k}"]').click()
+                                    probe = await loc(".rp-delta").nth(k).inner_text()
+                                    assert f"#{longest + 1} " in probe, (probe, longest)
+                                await loc('[data-replay="align-start"]').click()
                         await loc("input[type=range]").press("Home")
                         assert await loc(".rp-count em").all_text_contents() == ["0", "0"]
                         await loc("input[type=range]").press("ArrowRight")

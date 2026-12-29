@@ -23,6 +23,20 @@
 
 **Try it without installing the app.** Download the [standalone replay](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-Replay.html) and open it in a browser. Scrub 24 measured pairs across seven experiments, step through token arrivals with the arrow keys or open your own paired HUD JSON (up to 32 MiB). The viewer works offline and keeps imported files out of your measurement history.
 
+## Finding a slow token in 1.4
+
+The downloads above point to the published **v1.3.0**. These features are available in the current source and 1.4.0 builds. [Build instructions](docs/guide.en.md) · [Change notes](docs/releases/v1.4.0.md)
+
+| Search the full history and select a duration range | Inspect the longest gaps in context |
+|:--|:--|
+| [![Distribution of 48 measured requests, including the median and P95](docs/readme/history-en.png)](docs/readme/history-en.png) | [![The 135.33 ms gap between tokens 3 and 4 during speculative decoding](docs/readme/gap-en.png)](docs/readme/gap-en.png) |
+
+1. Press <kbd>/</kbd> to search all local requests. Choose **Longest gap** and sort highest first. Select a histogram bar to narrow the list. Filtered CSV includes every matching page.
+2. Click the chart icon at the end of a row. In this example, the pause between tokens 3 and 4 lasted **135.33 ms**. Step through the trace with the arrow keys or jump between the three longest gaps.
+3. Select two completed requests across pages and click **Compare**. Align at request start to include the initial wait, or at first token to isolate generation. Independent requests can have different input and output lengths. Use paired experiments to evaluate a configuration.
+
+With 4,096 rows, the first history page went from 176,194 to 9,284 JSON bytes. During the last 60 updates of a long trace, median browser script time fell from 83.44 to 27.44 ms. Computing a full-history distribution adds about 1 ms to the initial query and serialization. [Methods and raw data](docs/performance.md)
+
 ## Quick start
 
 1. **Get the app.** Extract the [Mac archive](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-macOS-arm64.zip), open `MLX HUD.app` and click **EN**. The download includes Python, MLX, MLX-LM and a command line tool. Model weights are separate.

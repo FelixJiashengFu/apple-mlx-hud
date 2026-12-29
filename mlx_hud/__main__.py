@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import __version__
 from .catalog import discover, public_catalog
+from .history import FILTERS, METRICS, HistoryQuery
 from .host import hardware
 from .jobs import MODES, TASKS, Invalid, validate
 from .storage import Store, slim
@@ -33,6 +34,21 @@ def parser():
     export = subs.add_parser("export", parents=[common])
     export.add_argument("--study")
     export.add_argument("--format", choices=("json", "csv"), default="json")
+    history = subs.add_parser(
+        "history", parents=[common], help="Search all saved request summaries"
+    )
+    history.add_argument("--search", dest="q", default="", help="Request ID, model, task or mode")
+    history.add_argument("--model", default="")
+    history.add_argument("--filter", choices=tuple(FILTERS))
+    history.add_argument("--metric", choices=METRICS, default="duration_ms")
+    history.add_argument("--sort", choices=("recent", "low", "high"), default="recent")
+    history.add_argument("--since", help="Earliest creation time in Unix seconds")
+    history.add_argument("--lo", help="Inclusive lower bound on completed readings")
+    history.add_argument("--hi", help="Upper bound, exclusive unless --inclusive is set")
+    history.add_argument("--inclusive", action="store_const", const="1")
+    output = history.add_mutually_exclusive_group()
+    output.add_argument("--page", help="JSON page starting at 0, with distribution for all matches")
+    output.add_argument("--csv", action="store_true", help="Export all matching pages as CSV")
     for cmd in ("run", "bench"):
         sub = subs.add_parser(cmd, parents=[common])
         sub.add_argument("--model")
@@ -108,6 +124,30 @@ def main():
                     indent=2,
                 )
             )
+        elif args.cmd == "history":
+            keys = (
+                "q",
+                "model",
+                "filter",
+                "metric",
+                "sort",
+                "since",
+                "lo",
+                "hi",
+                "inclusive",
+                "page",
+            )
+            query = HistoryQuery.parse(
+                {k: vars(args)[k] for k in keys if vars(args)[k] is not None}
+            )
+            store = Store(args.data)
+            try:
+                if args.csv:
+                    sys.stdout.buffer.writelines(store.chunks("csv", history=query))
+                else:
+                    print(json.dumps(store.history(query), ensure_ascii=False, indent=2))
+            finally:
+                store.close()
         elif args.cmd == "export":
             store = Store(args.data)
             try:

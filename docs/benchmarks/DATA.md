@@ -17,6 +17,7 @@ The standalone ZIP keeps JSON and CSV files in `data/` and both SVG comparisons 
 | `desktop-cli.json` | Three spelling-correction pairs from a separate desktop CLI run | 桌面包命令行独立纠错复测 |
 | `export-overhead.json` | Seven warm export trials per version on a 4,096-row fixture | 4,096 条记录的导出核心对照 |
 | `monitor-overhead.json` | Browser, startup and profiler replays, separate from inference | 界面、启动与统计开销，独立于模型推理 |
+| `history-traces.json` | Dec 29 history and rendering fixtures, plus separate model checks | 12 月 29 日全库查询、绘图开销与独立模型功能检查 |
 
 **Units.** Times are milliseconds except Unix timestamps, which are seconds. Memory is in bytes and GPU energy estimates are system-wide joules. `speedup` is A duration divided by B duration per pair. Aggregate by median of ratios. A ratio above one favors B. `check` indicates exact reference agreement. A null reference check means no reference was supplied.
 

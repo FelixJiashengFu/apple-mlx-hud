@@ -12,8 +12,8 @@ function words() {
   el('lang').textContent = en ? '中文' : 'English'
   el('summary').textContent = t('怎么看时间轴？', 'How to read the timeline')
   el('method').textContent = t(
-    '两次实测的起点对齐为 0。斜线段表示等待首个 Token，后面的刻线标记生成时刻。起始画面停在较快一组完成的瞬间。拖动时间轴可查看同一时刻的累计 Token 数。',
-    'Both measurements start at zero. Hatching marks the wait for the first token. Ticks mark generation steps. The initial cursor sits at the faster finish. Scrub to compare how many tokens each run had produced by then.',
+    '两次实测的起点对齐为 0。斜线段表示等待首个 Token，后面的刻线标记生成时刻。起始画面停在较快一组完成的瞬间。拖动轨道或用左右键查阅出词时刻。切换到「首个 Token」可以排除初始等待，只看后续生成。总耗时比始终包含这段等待。',
+    'Both measurements start at zero. Hatching marks the wait for the first token. Ticks mark generation steps. The initial cursor sits at the faster finish. Drag either lane or use the arrow keys to inspect each step. Align at the first token to isolate generation. The overall time ratio still includes both initial waits.',
   )
   el('local').textContent = t(
     '打开含完整配对的 MLX HUD JSON 导出文件（最多 32 MiB）可检查自己的结果。文件仅在当前页面解析，刷新即清空。这个回放器不运行模型。',

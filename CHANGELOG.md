@@ -1,5 +1,14 @@
 # MLX HUD releases
 
+## [1.4.0](docs/releases/v1.4.0.md) · 2026-12-29
+
+- Search the entire request history, select an interval in one of five metric distributions and export every match as CSV. The same filters are available in the CLI.
+- Pin two requests across pages and replay them side by side. Align at request start or first token. Inspect the three longest inter-token gaps with up to twelve neighboring steps per side.
+- Append new chart coordinates as tokens arrive, keep expanded plots live and reuse the panel during prefill. On an M2, median browser scripting time for the last 60 updates of a 4,096-step trace fell from 83.44 to 27.44 ms. [Measurements](docs/benchmarks/history-traces.json)
+- Include the offline viewer in the Mac ZIP. Previously stored runs and the existing JSON and CSV export formats remain compatible.
+
+新增全量历史检索、区间筛选、跨页对比、首 Token 对齐和长停顿定位。实时展开图跟随生成更新，长轨迹采用增量绘制。详见[更新说明](docs/releases/v1.4.0.md)。
+
 ## [1.3.0](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.3.0) · 2026-12-27
 
 - Redraw the dashboard, offline viewer and Mac window in [liquid glass](docs/glass.md). Panels refract the backdrop in WebGL2, in Chrome and in the Mac app. The canvas is not redrawn while tokens arrive.

@@ -30,8 +30,9 @@ def common():
         yield BASE / name, name
 
 
-def binary(app):
+def binary(app, viewer):
     yield from common()
+    yield viewer, viewer.name
     yield BASE / "docs/Mac.md", "README.md"
     yield BASE / "scripts/fetch_models.py", "scripts/fetch_models.py"
     for p in files(BASE / "docs/benchmarks"):
@@ -128,7 +129,7 @@ def main():
     checks = [
         viewer_hash + "  " + viewer.name,
         archive(f"apple-mlx-hud-{VERSION}-source", source()),
-        archive(f"MLX-HUD-{VERSION}-macOS-arm64", binary(app)),
+        archive(f"MLX-HUD-{VERSION}-macOS-arm64", binary(app, viewer)),
         archive(f"MLX-HUD-{VERSION}-M2-benchmarks", measurements()),
     ]
     (OUT / "SHA256SUMS.txt").write_text("\n".join(checks) + "\n")

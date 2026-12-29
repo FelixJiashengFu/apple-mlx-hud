@@ -2,6 +2,24 @@
 
 [English README](../README.en.md) · [中文构建说明](build.md) · [测量口径](measurements.md) · [Release v1.3.0](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.3.0)
 
+## Search and compare requests in 1.4
+
+Press `/` to search by model, task, mode or request ID. Pick a metric to inspect the median, nearest-rank P95 and maximum over completed requests with a valid reading. The graph counts one reading per request. For **Longest gap**, each reading is the maximum adjacent-token interval in one request. Mismatches and clipped results can have valid timing data. Cancelled requests are excluded from the graph.
+
+The chart uses 20 equal-width intervals, or a single bar for constant values. Select a bar to filter the table. The final bar includes its upper boundary. All other upper boundaries are exclusive. Use **Export → Current filters** to save every matching page to CSV. Full JSON exports retain the original timestamps and experiment links.
+
+Each row's chart opens a larger trace. Jump to a long gap to inspect up to twelve steps on each side, then use Home, End or the arrow keys. Select two requests on any pages to replay them together. Independent runs do not establish a speedup. In an experiment, select a pair to see its reference checks and time ratio. Switching alignment to **First token** leaves the full-duration ratio unchanged.
+
+The `history` command and `GET /api/history` share filters. The examples below find the largest first-token waits, select requests between 100 and 500 ms inclusive and export mismatches. JSON pages start at zero and contain at most 15 summaries. The distribution describes the search before interval selection. `--since` takes Unix seconds.
+
+```sh
+./mlx-hud history --metric ttft_ms --sort high
+./mlx-hud history --search correction --metric duration_ms --lo 100 --hi 500 --inclusive
+./mlx-hud history --filter fail --csv > mismatches.csv
+```
+
+The first launch creates a SQLite expression index over existing summaries. Newly appended rows invalidate the cached distribution. This leaves request bodies and study metadata unchanged. [Performance data](benchmarks/history-traces.json)
+
 ## Replay a pair locally
 
 Open **Settings → Sample data** in the Mac app, or download the [portable HTML replay](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-Replay.html). Each lane starts at zero. Hatching marks the first-token wait. The cursor starts when the faster side finishes. The time ratio at the top describes the selected pair. The summary below covers the whole study. The viewer reads matched JSON exports with both complete runs, including their original timestamps. A single unpaired request and CSV files lack the necessary pair metadata.
@@ -80,6 +98,10 @@ The build rewrites the copied Python library ID and resolves interpreter configu
 .venv/bin/python scripts/bench_reuse.py --output changed.json
 .venv/bin/python scripts/bench_runtime.py --output runtime.json
 python3 scripts/bench_browser.py --output browser.json
+python3 scripts/bench_browser.py --long --output long-trace.json
+.venv/bin/python scripts/bench_history.py --output history.json
+deno test tests/timeline_test.js
+python3 tests/ui_history.py
 .venv/bin/python scripts/bench_export.py --repeat 7 --output export.json
 ./mlx-hud bench --mode reuse --model Qwen3-4B-4bit --task lookup --max-tokens 40 --pairs 4
 ```

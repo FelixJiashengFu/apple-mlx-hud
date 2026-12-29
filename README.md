@@ -23,6 +23,20 @@
 
 **不装应用也能试。** 下载[独立回放文件](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-Replay.html)，用浏览器打开即可离线拖动时间轴。内含 7 组实验、24 对实测。用左右键逐个检查出词时刻，或打开自己的 HUD 配对 JSON（最多 32 MiB）。文件在本地解析，不上传，不写入测量历史。
 
+## 1.4 源码版 · 找出慢在哪个 Token
+
+上方下载链接对应已发布的 **v1.3.0**。以下功能包含在当前源码和 1.4.0 构建中。[从源码构建](docs/build.md) · [更新说明](docs/releases/v1.4.0.md)
+
+| 搜索全部请求，圈定耗时区间 | 定位到最长间隔，放大前后步骤 |
+|:--|:--|
+| [![请求记录按总耗时显示 48 条实测的分布与 P95](docs/readme/history-zh.png)](docs/readme/history-zh.png) | [![投机解码第 3 至 4 个 Token 间隔 135.33 毫秒](docs/readme/gap-zh.png)](docs/readme/gap-zh.png) |
+
+1. 按 <kbd>/</kbd> 搜索全部本机历史，选「最长间隔」并从高到低排序。点一根柱子可筛出对应区间，导出 CSV 会包含全部匹配页。
+2. 点行末的曲线图标，直接查看停顿。图中第 3 到第 4 个 Token 之间隔了 **135.33 ms**。用方向键逐步查看，或在三个最长间隔之间跳转。
+3. 跨页勾选两条完整请求，点「对比」。按请求开始时间对齐可看总等待，按首个 Token 对齐可比较后续生成。独立请求可能有不同的输入和输出长度，判断配置效果请使用配对实验。
+
+在 4,096 条记录的测试库中，历史首页的 JSON 从 176,194 降到 9,284 字节。长轨迹最后 60 次更新的浏览器脚本耗时中位数从 83.44 降到 27.44 毫秒。首次统计覆盖全库，查询和序列化多用约 1 毫秒。[测量条件与原始记录](docs/performance.md)
+
 ## 开始使用
 
 1. **下载应用。** 解压 [Mac 桌面包](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-macOS-arm64.zip)，打开 `MLX HUD.app`。包内含 Python、MLX、MLX-LM 和命令行工具，模型权重另放。
