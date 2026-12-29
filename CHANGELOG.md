@@ -1,6 +1,6 @@
 # MLX HUD releases
 
-## [1.4.0](docs/releases/v1.4.0.md) · 2026-12-29
+## [1.4.0](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.4.0) · 2026-12-29
 
 - Search the entire request history, select an interval in one of five metric distributions and export every match as CSV. The same filters are available in the CLI.
 - Pin two requests across pages and replay them side by side. Align at request start or first token. Inspect the three longest inter-token gaps with up to twelve neighboring steps per side.
