@@ -8,7 +8,13 @@
 
 首次运行会显示来自 Apple M2 的实测轨迹。已有记录时，点「最近请求 → 回放」或「设置 → 实测示例」。进入完整回放可打开最大 32 MiB 的配对 JSON，拖动时间轴或按方向键逐个检查生成时刻。回放是只读的。大记录库建议单独导出某一组实验。
 
-[下载独立 HTML 回放](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-Replay.html) 可在无需安装本应用的电脑上浏览实测结果。The offline viewer accepts a paired JSON export of up to 32 MiB. It runs in the browser without sending your file to a server.
+压缩包中附带 `MLX-HUD-1.4.0-Replay.html`。用浏览器打开后，切换「请求开始」与「首个 Token」，就能看清等待与解码的差异。可以拖动任意轨道，也可以跳到单侧最长的出词间隔。The included HTML viewer runs offline and opens paired JSON exports up to 32 MiB.
+
+## 定位慢请求
+
+按 `/` 搜索全部本机记录。选择「最长间隔」，按「从高到低」排序。点击柱形缩小范围，再点行末的图表按钮，可放大查看一次停顿前后的 Token。勾选任意两条完整记录即可回放，跨页仍会保留选择。独立请求的输入、模型和生成长度可能不同，评估提速请使用「对照实验」。
+
+「导出 → 当前筛选」会导出所有匹配页的 CSV。选择「全部本机记录」保留完整历史，JSON 还包含时间戳与配对关系。分享前请检查模型名和运行时间。
 
 ## 相同材料连续提问
 
@@ -34,6 +40,8 @@ The app includes an offline MLX-LM runtime. Keep `mlx-hud` next to the app if us
 
 ```sh
 ./mlx-hud doctor
+./mlx-hud history --metric ttft_ms --sort high
+./mlx-hud history --filter fail --csv > mismatches.csv
 ./mlx-hud run --model Qwen3-4B-4bit --task explain
 ./mlx-hud bench --mode draft --model Qwen3-4B-4bit --draft Qwen3-0.6B-4bit --task correction --pairs 3
 ./mlx-hud export > results.json

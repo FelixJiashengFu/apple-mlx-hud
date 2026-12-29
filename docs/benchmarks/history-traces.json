@@ -1,0 +1,323 @@
+{
+  "date": "2026-12-29",
+  "device": "Apple M2",
+  "memory_gib": 16,
+  "os": "macOS 27.3.1",
+  "baseline": "e012104",
+  "candidate": "1.4.0",
+  "browser": {
+    "long": {
+      "1.3.0": {
+        "version": "1.3.0",
+        "user_agent": "159.0.8154.113",
+        "samples": 60,
+        "initial_tokens": 3616,
+        "runs": [
+          {
+            "ScriptDuration": 86.846,
+            "LayoutDuration": 21.633,
+            "RecalcStyleDuration": 13.537,
+            "TaskDuration": 175.4,
+            "LayoutCount": 67,
+            "RecalcStyleCount": 67
+          },
+          {
+            "ScriptDuration": 82.677,
+            "LayoutDuration": 21.193,
+            "RecalcStyleDuration": 13.913,
+            "TaskDuration": 179.169,
+            "LayoutCount": 67,
+            "RecalcStyleCount": 67
+          },
+          {
+            "ScriptDuration": 83.44,
+            "LayoutDuration": 20.838,
+            "RecalcStyleDuration": 13.63,
+            "TaskDuration": 172.866,
+            "LayoutCount": 67,
+            "RecalcStyleCount": 67
+          }
+        ],
+        "median": {
+          "ScriptDuration": 83.44,
+          "LayoutDuration": 21.193,
+          "RecalcStyleDuration": 13.63,
+          "TaskDuration": 175.4,
+          "LayoutCount": 67,
+          "RecalcStyleCount": 67
+        }
+      },
+      "1.4.0": {
+        "version": "1.4.0",
+        "user_agent": "159.0.8154.113",
+        "samples": 60,
+        "initial_tokens": 3616,
+        "runs": [
+          {
+            "ScriptDuration": 55.463,
+            "LayoutDuration": 24.584,
+            "RecalcStyleDuration": 14.657,
+            "TaskDuration": 143.88,
+            "LayoutCount": 67,
+            "RecalcStyleCount": 67
+          },
+          {
+            "ScriptDuration": 27.435,
+            "LayoutDuration": 20.273,
+            "RecalcStyleDuration": 15.512,
+            "TaskDuration": 116.71,
+            "LayoutCount": 67,
+            "RecalcStyleCount": 67
+          },
+          {
+            "ScriptDuration": 21.592,
+            "LayoutDuration": 16.744,
+            "RecalcStyleDuration": 12.949,
+            "TaskDuration": 92.535,
+            "LayoutCount": 67,
+            "RecalcStyleCount": 67
+          }
+        ],
+        "median": {
+          "ScriptDuration": 27.435,
+          "LayoutDuration": 20.273,
+          "RecalcStyleDuration": 14.657,
+          "TaskDuration": 116.71,
+          "LayoutCount": 67,
+          "RecalcStyleCount": 67
+        }
+      }
+    },
+    "short": {
+      "1.3.0": {
+        "version": "1.3.0",
+        "user_agent": "159.0.8154.113",
+        "samples": 60,
+        "initial_tokens": 0,
+        "runs": [
+          {
+            "ScriptDuration": 18.94,
+            "LayoutDuration": 15.614,
+            "RecalcStyleDuration": 11.506,
+            "TaskDuration": 85.673,
+            "LayoutCount": 67,
+            "RecalcStyleCount": 67
+          },
+          {
+            "ScriptDuration": 16.758,
+            "LayoutDuration": 14.62,
+            "RecalcStyleDuration": 12.348,
+            "TaskDuration": 84.509,
+            "LayoutCount": 67,
+            "RecalcStyleCount": 67
+          },
+          {
+            "ScriptDuration": 16.331,
+            "LayoutDuration": 14.28,
+            "RecalcStyleDuration": 11.679,
+            "TaskDuration": 82.141,
+            "LayoutCount": 67,
+            "RecalcStyleCount": 67
+          }
+        ],
+        "median": {
+          "ScriptDuration": 16.758,
+          "LayoutDuration": 14.62,
+          "RecalcStyleDuration": 11.679,
+          "TaskDuration": 84.509,
+          "LayoutCount": 67,
+          "RecalcStyleCount": 67
+        }
+      },
+      "1.4.0": {
+        "version": "1.4.0",
+        "user_agent": "159.0.8154.113",
+        "samples": 60,
+        "initial_tokens": 0,
+        "runs": [
+          {
+            "ScriptDuration": 19.617,
+            "LayoutDuration": 17.637,
+            "RecalcStyleDuration": 12.918,
+            "TaskDuration": 92.924,
+            "LayoutCount": 67,
+            "RecalcStyleCount": 67
+          },
+          {
+            "ScriptDuration": 15.499,
+            "LayoutDuration": 14.957,
+            "RecalcStyleDuration": 12.146,
+            "TaskDuration": 81.64,
+            "LayoutCount": 67,
+            "RecalcStyleCount": 67
+          },
+          {
+            "ScriptDuration": 13.863,
+            "LayoutDuration": 13.959,
+            "RecalcStyleDuration": 11.394,
+            "TaskDuration": 76.381,
+            "LayoutCount": 67,
+            "RecalcStyleCount": 67
+          }
+        ],
+        "median": {
+          "ScriptDuration": 15.499,
+          "LayoutDuration": 14.957,
+          "RecalcStyleDuration": 12.146,
+          "TaskDuration": 81.64,
+          "LayoutCount": 67,
+          "RecalcStyleCount": 67
+        }
+      }
+    }
+  },
+  "history": {
+    "rows": 4096,
+    "legacy_500": {
+      "median_ms": 1.386,
+      "bytes": 176194,
+      "ms": [
+        2.11,
+        1.743,
+        1.435,
+        1.468,
+        1.516,
+        1.386,
+        1.364,
+        1.368,
+        1.355,
+        1.383,
+        1.354
+      ]
+    },
+    "ledger_and_first_page": {
+      "median_ms": 2.361,
+      "bytes": 9284,
+      "ms": [
+        2.493,
+        2.761,
+        2.404,
+        2.299,
+        2.24,
+        2.361,
+        2.677,
+        2.319,
+        2.423,
+        2.27,
+        2.206
+      ]
+    },
+    "next_page": {
+      "median_ms": 0.209,
+      "bytes": 6056,
+      "ms": [
+        0.228,
+        0.22,
+        0.218,
+        0.209,
+        0.208,
+        0.214,
+        0.209,
+        0.209,
+        0.205,
+        0.203,
+        0.205
+      ]
+    },
+    "slow_first_tokens": {
+      "median_ms": 2.758,
+      "bytes": 9251,
+      "ms": [
+        2.618,
+        2.709,
+        2.876,
+        2.609,
+        2.544,
+        2.559,
+        3.274,
+        3.117,
+        2.974,
+        2.853,
+        2.758
+      ]
+    },
+    "old_id": {
+      "median_ms": 3.319,
+      "bytes": 3870,
+      "ms": [
+        3.319,
+        3.871,
+        3.373,
+        3.194,
+        3.259,
+        3.481,
+        3.508,
+        3.373,
+        3.182,
+        3.315,
+        3.214
+      ]
+    }
+  },
+  "smoke": {
+    "description": "One Qwen3 0.6B correction pair in ui.py and a Qwen3 4B S043 to S044 follow-up in ui_reuse.py. Functional checks only. The two 4B prompts differ.",
+    "runs": [
+      {
+        "model": "Qwen3-0.6B-4bit",
+        "task": "correction",
+        "mode": "native",
+        "kv_bits": null,
+        "input_tokens": 35,
+        "computed_tokens": null,
+        "reused_tokens": null,
+        "ttft_ms": 91.718,
+        "duration_ms": 176.486,
+        "tokens": 11,
+        "check": true,
+        "finish": "stop"
+      },
+      {
+        "model": "Qwen3-0.6B-4bit",
+        "task": "correction",
+        "mode": "kv",
+        "kv_bits": 4,
+        "input_tokens": 35,
+        "computed_tokens": null,
+        "reused_tokens": null,
+        "ttft_ms": 116.341,
+        "duration_ms": 254.657,
+        "tokens": 12,
+        "check": false,
+        "finish": "stop"
+      },
+      {
+        "model": "Qwen3-4B-4bit",
+        "task": "lookup",
+        "mode": "reuse",
+        "kv_bits": null,
+        "input_tokens": 1445,
+        "computed_tokens": 1445,
+        "reused_tokens": 0,
+        "ttft_ms": 22054.318,
+        "duration_ms": 23843.221,
+        "tokens": 22,
+        "check": true,
+        "finish": "stop"
+      },
+      {
+        "model": "Qwen3-4B-4bit",
+        "task": "custom",
+        "mode": "reuse",
+        "kv_bits": null,
+        "input_tokens": 1445,
+        "computed_tokens": 18,
+        "reused_tokens": 1427,
+        "ttft_ms": 1194.131,
+        "duration_ms": 2110.398,
+        "tokens": 22,
+        "check": true,
+        "finish": "stop"
+      }
+    ]
+  }
+}

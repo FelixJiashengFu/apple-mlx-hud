@@ -15,6 +15,9 @@ async def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     p.add_argument("--output", type=Path)
+    p.add_argument(
+        "--long", action="store_true", help="Measure the last 480 steps of a 4096-step trace"
+    )
     args = p.parse_args()
     sys.path.insert(0, str(args.root.resolve()))
     from mlx_hud import __version__
@@ -63,6 +66,7 @@ async def main():
             await asyncio.sleep(0.25)
             runs = []
             base = next(r for r in src["runs"] if r["task"] == "explain" and r["mode"] == "native")
+            initial = 4096 - 480 if args.long else 0
             for j in range(3):
                 row = {
                     k: base[k]
@@ -77,7 +81,14 @@ async def main():
                         "draft",
                     )
                 }
-                row.update(id="test" + str(j), limit=4096, stamps=[], samples=[])
+                row.update(
+                    id="test" + str(j),
+                    limit=4096,
+                    stamps=[
+                        round(base["ttft_ms"] + k * 30 + (k % 9) * 0.9, 3) for k in range(initial)
+                    ],
+                    samples=[],
+                )
                 active = {
                     "phase": "prefill",
                     "model": base["model"],
@@ -89,7 +100,7 @@ async def main():
                 await asyncio.sleep(0.12)
                 start = await snap()
                 for i in range(60):
-                    n = 8 * (i + 1)
+                    n = initial + 8 * (i + 1)
                     stamps = [
                         round(base["ttft_ms"] + k * 30 + (k % 9) * 0.9, 3) for k in range(n - 8, n)
                     ]
@@ -113,7 +124,7 @@ async def main():
                     await asyncio.sleep(0.06)
                 await asyncio.sleep(0.22)
                 end = await snap()
-                assert "480" in await page.locator("#kpis").inner_text()
+                assert f"{initial + 480:,}" in await page.locator("#kpis").inner_text()
                 stats = {
                     k: round((end[k] - start[k]) * (1000 if "Duration" in k else 1), 3)
                     for k in metrics
@@ -125,6 +136,7 @@ async def main():
                 "version": __version__,
                 "user_agent": browser.version,
                 "samples": 60,
+                "initial_tokens": initial,
                 "runs": runs,
                 "median": {k: statistics.median(s[k] for s in runs) for k in metrics},
             }

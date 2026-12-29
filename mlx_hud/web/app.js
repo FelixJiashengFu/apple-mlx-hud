@@ -18,8 +18,10 @@ import {
   valid,
 } from './copy.js'
 import { icon } from './icons.js'
-import { examples, mountReplay } from './replay.js'
+import { createHistory, metricName, reading } from './history.js'
+import { examples, mountComparison, mountReplay } from './replay.js'
 import { draw, spark } from './charts.js'
+import { longestGaps } from './timeline.js'
 import { glide, material, mountGlass, systemPrefersSolid } from './glass.js'
 import { compareGrid, studyBody } from './lab.js'
 import {
@@ -50,18 +52,16 @@ const ui = {
   focus: false,
   drawer: '',
   online: false,
-  historyModel: '',
-  filter: '',
-  search: '',
-  page: 0,
   detail: null,
-  selected: new Set(),
+  selected: new Map(),
   text: '',
   run: null,
   batch: 20,
 }
 let state, noticeTimer, syncNo = 0, stream
 const plotRows = new Map()
+const ledger = createHistory({ request, table, settle })
+const currentView = () => ui.tab === 'history' ? 'ledger' : ui.tab
 const cacheScope = crypto.randomUUID()
 const modelBy = (id) => state.models.find((m) => m.id === id)
 const rowForModel = () => state.active ? state.active.row : state.last
@@ -73,10 +73,10 @@ function toast(text) {
   clearTimeout(noticeTimer)
   noticeTimer = setTimeout(() => el.classList.remove('show'), 3800)
 }
-async function request(path, body) {
+async function request(path, body, signal) {
   const res = await fetch(
     path,
-    body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {},
+    body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { signal },
   )
   if (!res.ok) {
     const error = await res.json().catch(() => null)
@@ -272,12 +272,11 @@ function traceParts(r) {
     widths: [pct + '%', (duration ? 100 - pct : 0) + '%'],
   }
 }
-function updateTrace(r) {
-  const area = $('#plot-card')
+function updateTrace(r, area = $('#plot-card')) {
   if (!area) return
   const { times, widths } = traceParts(r)
-  const host = area.querySelector('#trace')
-  plotRows.set('trace', r)
+  const host = area.querySelector('.graph')
+  plotRows.set(host.id, r)
   draw(host, r, ui.kind, ui.focus)
   putText(area.querySelector('.legend b'), traceValue(r, ui.kind))
   putText(area.querySelector('.legend .push b'), (r.accepted ?? dash) + ' / ' + (r.proposed ?? dash))
@@ -398,7 +397,9 @@ function statusPill(r) {
   if (r.finish === 'length') return tagged(t('到达上限', 'Limit'), 'amber')
   return tagged('<i class="dot"></i>' + t('已完成', 'Done'), 'mint')
 }
-function table(rows, select = false) {
+function table(rows, metric) {
+  const select = !!metric
+  const rate = metric === 'gap_max_ms' || metric === 'peak_bytes' ? metric : 'decode_tps'
   if (!rows.length) return `<div class="empty">${t('暂无匹配的请求', 'No matching requests')}</div>`
   const labels = [
     t('时间', 'Time'),
@@ -406,7 +407,7 @@ function table(rows, select = false) {
     t('来源', 'Source'),
     t('模式', 'Mode'),
     t('输入 / 输出', 'In / Out'),
-    t('解码速度', 'Decode'),
+    select ? `<span class="rate">${metricName(rate)}</span><span class="mobile-metric">${metricName(metric)}</span>` : t('解码速度', 'Decode'),
     'TTFT',
     t('耗时', 'Duration'),
     t('状态', 'Status'),
@@ -420,18 +421,23 @@ function table(rows, select = false) {
       `<tr data-row="${esc(r.id)}">
       ${
         select
-          ? `<td><input type="checkbox" class="pick" value="${r.id}" ${
+          ? `<td><input type="checkbox" class="pick" value="${r.id}" data-caption="${esc(plain(r.model))} · ${clock(r.created)}" ${
             ui.selected.has(r.id) ? 'checked' : ''
           } aria-label="${t('对比', 'Compare')} ${r.id}"></td>`
           : ''
       }
-      <td class="mono dim" title="${date(r.created)}">${clock(r.created)}</td>
+      <td class="mono dim" title="${date(r.created)}">${select ? `<small>${date(r.created)}</small> ` : ''}${clock(r.created)}</td>
       <td><button class="model-cell" data-do="detail:${r.id}">${esc(r.model)}</button></td>
       <td>${source(r)}</td><td>${mode(r)}</td>
       <td class="mono">${r.input_tokens}<span class="dim"> / </span>${r.tokens}</td>
-      <td class="mono mint">${num(r.decode_tps)} <small>tok/s</small></td>
-      <td class="mono">${ms(r.ttft_ms)}</td><td class="mono">${ms(r.duration_ms)}</td>
-      <td>${statusPill(r)}</td><td>${icon('right', 14)}</td>
+      <td class="mono ${!metric || rate === metric ? 'mint' : ''}"><span class="rate">${reading(rate, r[rate])}</span>${
+        select ? `<span class="mobile-metric">${reading(metric, r[metric])}</span>` : ''
+      }</td>
+      <td class="mono ${metric === 'ttft_ms' ? 'mint' : ''}">${ms(r.ttft_ms)}</td>
+      <td class="mono ${metric === 'duration_ms' ? 'mint' : ''}">${ms(r.duration_ms)}</td>
+      <td>${statusPill(r)}</td><td>${
+        select ? iconBtn('inspect:' + r.id, 'chart', t('查看轨迹', 'Inspect trace') + ' ' + r.id, 'ghost') : icon('right', 14)
+      }</td>
     </tr>`
     ).join('')
   }</tbody></table></div>`
@@ -508,18 +514,26 @@ function monitor() {
       ${button('all', t('查看全部', 'View all') + icon('arrow', 15), 'link')}</div></div>
       <div id="recent-table">${table(state.runs.slice(0, 5))}</div></section>`
 }
-function render() {
+function render(reload = false) {
   preview?.destroy()
   preview = null
-  document.documentElement.lang = en ? 'en' : 'zh-CN'
+  const lang = en ? 'en' : 'zh-CN'
+  const keepHistory = ui.tab === 'history' && $('#ledger') && document.documentElement.lang === lang
+  document.documentElement.lang = lang
   top()
-  $('#main').innerHTML = ui.tab === 'mini'
-    ? mini()
-    : ui.tab === 'monitor'
-    ? monitor()
-    : ui.tab === 'lab'
-    ? lab()
-    : historyView()
+  if (keepHistory) {
+    $('#history-head').innerHTML = historyHead()
+    if (reload) ledger.refresh()
+  } else {
+    $('#main').innerHTML = ui.tab === 'mini'
+      ? mini()
+      : ui.tab === 'monitor'
+      ? monitor()
+      : ui.tab === 'lab'
+      ? lab()
+      : `<div id="history-head">${historyHead()}</div>${ledger.markup(compareButton(), selectedRows())}`
+    if (ui.tab === 'history') ledger.mount($('#ledger'))
+  }
   const text = state.resident
     ? t('驻留', 'Loaded') + ' · ' + esc(state.resident.model)
     : t('模型未驻留', 'Weights unloaded')
@@ -544,7 +558,7 @@ function sync() {
 }
 async function refreshState() {
   const n = ++syncNo
-  const data = await (await request('/api/state?view=' + ui.tab)).json()
+  const data = await (await request('/api/state?view=' + currentView())).json()
   if (n === syncNo) adopt(data)
 }
 function adopt(data) {
@@ -553,7 +567,7 @@ function adopt(data) {
   state = data
   if (!modelBy(ui.model)) ui.model = state.default
   if (ui.tab === 'lab' && !state.studies.some((s) => s.id === ui.study)) ui.study = state.studies[0]?.id
-  render()
+  render(true)
   if (sheet.open && ui.drawer === 'settings') settings()
 }
 let pendingPaint = 0
@@ -563,6 +577,7 @@ function tick(phaseChanged = false) {
   if (!a) return
   const r = a.row
   if (phaseChanged) {
+    updateWide(r)
     if ($('#progress')) $('#progress').innerHTML = progress()
     if (ui.tab === 'monitor') {
       $('#model-title').innerHTML = modelTitle()
@@ -581,6 +596,7 @@ function tick(phaseChanged = false) {
       updateTrace(r)
       updateReadings(r)
     }
+    updateWide(r)
     putText($('#progress .mono'), r.stamps.length + ' / ' + r.limit + ' tokens')
     const bar = $('#progress .track i')
     if (bar) bar.style.width = Math.min(100, 100 * r.stamps.length / r.limit) + '%'
@@ -594,12 +610,12 @@ document.addEventListener('visibilitychange', () => {
   }
 })
 function connect() {
-  stream = new EventSource('/api/events?view=' + ui.tab)
+  stream = new EventSource('/api/events?view=' + currentView())
   stream.onmessage = async (ev) => {
     const data = JSON.parse(ev.data)
     if (data.event === 'ready') {
       ui.online = true
-      if (data.view === ui.tab) {
+      if (data.view === currentView()) {
         syncNo++
         return adopt(data.state)
       }
@@ -613,9 +629,20 @@ function connect() {
     } else if (data.event === 'refresh') {
       await sync()
     } else if (data.event === 'phase') {
+      const next = data.active
+      if (next.phase === 'prefill' && state.active?.phase === 'prefill' &&
+        next.key === state.active.key && next.row && next.row.id === state.active.row?.id &&
+        next.stopping === state.active.stopping) {
+        state.active.processed = next.processed
+        if (document.hidden || ui.tab === 'mini') return
+        putText($('#progress .mono'), next.processed + ' / ' + next.row.input_tokens)
+        const bar = $('#progress .track i')
+        if (bar) bar.style.width = Math.min(100, next.processed * 100 / next.row.input_tokens) + '%'
+        return
+      }
       const first = !state.active
       state.active = data.active
-      if (first || ui.tab !== 'monitor') render()
+      if (first || ui.tab === 'lab' || ui.tab === 'mini') render()
       else tick(true)
     } else if (data.event === 'sample' && state.active?.key === data.key && state.active.row) {
       const r = state.active.row
@@ -633,7 +660,9 @@ function connect() {
       if (ui.tab === 'lab') render()
     } else if (data.event === 'result') {
       state.last = data.row
-      state.runs = [data.row, ...state.runs.filter((r) => r.id !== data.row.id)].slice(0, 500)
+      if (state.active?.row?.id === data.row.id) state.active.row = data.row
+      updateWide(data.row)
+      state.runs = [data.row, ...state.runs.filter((r) => r.id !== data.row.id)].slice(0, 32)
       if ($('#recent-table')) $('#recent-table').innerHTML = table(state.runs.slice(0, 5))
     }
   }
@@ -647,8 +676,9 @@ globalThis.addEventListener('hashchange', () => {
   ui.tab = navs.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'monitor'
   globalThis.webkit?.messageHandlers?.compact?.postMessage(ui.tab === 'mini')
   if (state) {
+    syncNo++
     render()
-    sync().catch((err) => toast(err.message))
+    if (ui.tab !== 'history') sync().catch((err) => toast(err.message))
   }
   globalThis.scrollTo(0, 0)
 })
@@ -723,45 +753,13 @@ function lab() {
   }</div>`
   return head + picker + studyBody(s, ui.batch, !!state.active)
 }
-function historyView() {
-  const modelSet = [...new Set(state.runs.map((r) => r.model))]
+function historyHead() {
   return `<div class="heading"><div class="title-col"><h1>${t('请求记录', 'Requests')}</h1>
-    <div class="subtitle">${
-    t(
-      '最近 500 条可筛选。导出文件包含全部已存记录。',
-      'Filter the latest 500 requests. Export includes all saved records.',
-    )
-  }</div></div>
-    ${titleActions()}</div><div id="progress">${progress()}</div>
-    <section class="card recent">
-      <div class="filters">
-        <label class="search">${icon('search')}<input id="query" type="search" placeholder="${
-    t('搜索模型、任务、请求 ID', 'Find model, task or ID')
-  }" aria-label="${t('搜索请求', 'Search requests')}" value="${esc(ui.search)}"></label>
-        <select id="history-model" aria-label="${t('模型筛选', 'Filter by model')}">${
-    option('', t('全部模型', 'All models'), ui.historyModel)
-  }${modelSet.map((id) => option(id, id, ui.historyModel)).join('')}</select>
-        <select id="filter" aria-label="${t('条件筛选', 'Filter by status')}">${
-    ['', 'reuse', 'draft', 'kv', 'fail', 'cancelled', 'api', 'clip'].map((f, i) =>
-      option(
-        f,
-        [
-          t('全部请求', 'All requests'),
-          t('前缀复用', 'Prefix reuse'),
-          t('投机解码', 'Drafting'),
-          'KV ' + t('量化', 'quantization'),
-          t('校验失败', 'Mismatch'),
-          t('已取消', 'Cancelled'),
-          'API',
-          t('到达上限', 'Limit'),
-        ][i],
-        ui.filter,
-      )
-    ).join('')
-  }</select>
-        <div class="push" id="compare-actions">${compareButton()}</div>
-      </div><div id="records">${records()}</div>
-    </section>`
+    <div class="subtitle">${t(
+      '检索全部本机记录。分布只统计已完成请求的有效读数。',
+      'Search all local requests. Distributions use available readings from completed runs.',
+    )}</div></div>
+    ${titleActions()}</div><div id="progress">${progress()}</div>`
 }
 function compareButton() {
   return button(
@@ -772,26 +770,18 @@ function compareButton() {
   ) +
     (ui.selected.size ? iconBtn('unpick', 'x', t('取消选择', 'Clear selection'), 'ghost') : '')
 }
-function records() {
-  const rows = state.runs.filter((r) =>
-    (!ui.historyModel || r.model === ui.historyModel) &&
-    (!ui.filter || [r.mode, r.status, r.source].includes(ui.filter) ||
-      (ui.filter === 'fail' && r.check === false) || (ui.filter === 'clip' && r.finish === 'length')) &&
-    (!ui.search ||
-      [r.model, r.id, task(r.task), mode(r), source(r)].join(' ').toLowerCase().includes(
-        ui.search.toLowerCase(),
-      ))
-  )
-  const total = Math.max(1, Math.ceil(rows.length / 15))
-  ui.page = Math.max(0, Math.min(total - 1, ui.page))
-  return table(rows.slice(ui.page * 15, (ui.page + 1) * 15), true) +
-    `<div class="pages">${rows.length} ${t('条记录', 'requests')}
-    ${button('prev', t('上一页', 'Previous'), 'ghost push', ui.page === 0 ? 'disabled' : '')} ${
-      ui.page + 1
-    } / ${total}
-    ${button('next', t('下一页', 'Next'), 'ghost', ui.page >= total - 1 ? 'disabled' : '')}</div>`
+function selectedRows() {
+  return [...ui.selected].map(([id, caption], i) => button(
+    'deselect:' + id, `<b>${i ? 'B' : 'A'}</b> <span>${esc(caption)}</span>${icon('x', 13)}`,
+    'selection-chip', `title="${t('移除', 'Remove')} #${id}"`,
+  )).join('')
 }
-
+function updateSelection() {
+  $('#compare-actions').innerHTML = compareButton()
+  $('#picked').innerHTML = selectedRows()
+  $$('.pick').forEach((node) => node.checked = ui.selected.has(node.value))
+  settle()
+}
 function openSheet(key, title, content, wide = false) {
   const readout = key === 'output'
   if (sheet.open && (ui.drawer === 'output') !== readout) sheet.close()
@@ -1282,49 +1272,42 @@ function regression(r) {
     )
   }</div>`
 }
-function pairReview(index) {
-  const pair = activeStudy().pairs[index]
-  const a = pair.a, b = pair.b
-  openSheet(
-    'pair',
-    icon('compare') + t('配对', 'Pair') + ' #' + (index + 1),
-    `
-    <div class="row-head"><b>${num(pair.speedup, 2)}×</b>${
-      tagged(
-        pair.same ? t('两份输出逐字相同', 'Outputs match') : t('输出不同', 'Different outputs'),
-        pair.same ? 'mint' : 'rose',
-      )
-    }</div>
-    ${compareGrid(a, b)}
-    ${kv(t('与参考答案比较', 'Against reference'), checks(a) + ' / ' + checks(b))}
-    ${!pair.same ? kv(t('首个不同字符的位置', 'First differing character'), pair.first_diff + 1) : ''}
-    ${b.proposed ? kv(t('B 组采纳 / 提出', 'B accepted / proposed'), b.accepted + ' / ' + b.proposed) : ''}
-    <div class="form-actions">${button('detail:' + a.id, 'A · ' + t('请求详情', 'Details'), 'secondary')}
-      ${button('detail:' + b.id, 'B · ' + t('请求详情', 'Details'), 'secondary')}</div>`,
-  )
-}
-async function compareSelected() {
-  const [a, b] = await Promise.all(
-    [...ui.selected].map((id) => request('/api/requests/' + id).then((res) => res.json())),
-  )
+async function compareRequests(index) {
+  const pair = index == null ? null : activeStudy().pairs[index]
+  const ids = pair ? [pair.a.id, pair.b.id] : [...ui.selected.keys()]
+  const [a, b] = await Promise.all(ids.map((id) =>
+    request('/api/requests/' + encodeURIComponent(id)).then((res) => res.json())
+  ))
+  const label = pair ? t('配对', 'Pair') + ' #' + (index + 1) : t('请求对比', 'Compare requests')
+  const identity = (r, side) => kv(side + ' · ' + date(r.created) + ' ' + clock(r.created),
+    esc(r.model) + ' · ' + mode(r))
+  const explanation = pair ? tagged(
+    pair.same ? t('两份输出逐字相同', 'Outputs match') : t('输出不同', 'Different outputs'),
+    pair.same ? 'mint' : 'rose',
+  ) : note(t(
+    '这是两条独立记录。输入和生成长度可能不同，评估提速请使用对照实验。',
+    'Independent measurements can have different inputs and lengths. Use a paired experiment to assess speedup.',
+  ))
   openSheet(
     'compare',
-    icon('compare') + t('请求对比', 'Compare requests'),
-    `
-    <div class="section">${kv('A · ' + clock(a.created), esc(a.model) + ' · ' + mode(a))}
-    ${kv('B · ' + clock(b.created), esc(b.model) + ' · ' + mode(b))}
-    ${kv(t('输入 Token', 'Input tokens'), a.input_tokens + ' / ' + b.input_tokens)}
-    ${kv(t('生成 Token', 'Output tokens'), a.tokens + ' / ' + b.tokens)}</div>
-    ${compareGrid(a, b)}
-    ${
-      note(
-        t(
-          '这是两条独立记录，仅用于查看数值差异。需要评估提速时，请使用对照实验。',
-          'These are independent measurements. Use a paired experiment to assess speedup.',
-        ),
-      )
-    }`,
+    icon('compare') + label,
+    `<div id="local-replay"></div>
+    <div class="compare-body"><section>
+      ${compareGrid(a, b)}
+    </section><section>
+      ${identity(a, 'A')}${identity(b, 'B')}
+      ${kv(t('输入 Token', 'Input tokens'), a.input_tokens + ' / ' + b.input_tokens)}
+      ${kv(t('生成 Token', 'Output tokens'), a.tokens + ' / ' + b.tokens)}
+      ${kv(t('与参考答案比较', 'Against reference'), checks(a) + ' / ' + checks(b))}
+      ${pair && !pair.same ? kv(t('首个不同字符的位置', 'First differing character'), pair.first_diff + 1) : ''}
+      ${b.proposed ? kv(t('B 组采纳 / 提出', 'B accepted / proposed'), b.accepted + ' / ' + b.proposed) : ''}
+      ${explanation}
+      <div class="form-actions">${button('detail:' + a.id, 'A · ' + t('请求详情', 'Details'), 'secondary')}
+        ${button('detail:' + b.id, 'B · ' + t('请求详情', 'Details'), 'secondary')}</div>
+    </section></div>`,
+    true,
   )
+  viewer = mountComparison($('#local-replay'), a, b, pair)
 }
 function settings() {
   const native = globalThis.webkit?.messageHandlers?.chooseModelFolder
@@ -1546,6 +1529,8 @@ function exportDialog() {
     icon('download') + t('导出测量数据', 'Export data'),
     `
     ${s ? links(s.id, t('当前实验', 'Current experiment')) : ''}
+    ${ui.tab === 'history' ? `<div class="section"><b>${t('当前筛选 · 所有页', 'Current filters · all pages')}</b>
+      <div class="form-actions"><a class="button" download href="${esc(ledger.csv())}">${icon('download')}CSV</a></div></div>` : ''}
     ${links('', t('全部本机记录', 'All local records'))}
     ${
       note(
@@ -1557,19 +1542,67 @@ function exportDialog() {
     }`,
   )
 }
-function chartDialog(r) {
+function gapTools(r) {
+  const stamps = r.stamps || []
+  const gaps = longestGaps(stamps, 3)
+  if (!gaps.length) return ''
+  const jumps = gaps.map(({ n, gap }) => button('gap:' + n,
+    `<span>#${n - 1} → #${n}</span> <b>${num(gap, 2)} ms</b>`, 'jump-gap',
+    `aria-pressed="false" title="${t('定位 Token', 'Inspect token')} #${n}"`
+  )).join('')
+  return `<div class="gap-heading">${subTitle('time', t('最长 Token 间隔', 'Longest inter-token gaps'))}
+    <span class="dim">${mode(r)} · ${num(stamps.length, 0)} tokens</span>
+    ${button('unzoom', t('返回完整轨迹', 'Show full trace'), 'link push', 'hidden')}</div>
+    <div class="gap-links">${jumps}</div>
+    <p class="gap-caption">${t(
+      '点选间隔定位到后一个 Token。左右键逐步查看，下方时间条始终保留完整时长。',
+      'Select a gap to inspect the later token. Use arrow keys to step through the trace. The time bar covers the full run.',
+    )}</p>`
+}
+function updateWide(r) {
+  if (ui.drawer !== 'chart' || !r || r.id !== ui.detail?.id) return
+  ui.detail = r
+  updateTrace(r, $('#wide-plot'))
+  if (r.status) $('#gap-tools').innerHTML = gapTools(r)
+}
+function jumpToGap(token) {
+  const r = ui.detail
+  if (ui.kind !== 'gap') {
+    ui.kind = 'gap'
+    $('#wide-plot').innerHTML = trace(r, 'wide-trace')
+    if ($('#plot-card')) $('#plot-card').innerHTML = trace(rowForModel())
+  }
+  const host = $('#wide-trace')
+  const zoom = token && r.stamps.length > 2
+  if (zoom) host.dataset.zoom = token
+  else delete host.dataset.zoom
+  if (token) host.dataset.target = token
+  delete host.dataset.selected
+  const reset = $('#gap-tools [data-do=unzoom]')
+  if (reset) reset.hidden = !token
+  $$('#gap-tools .jump-gap').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.do === 'gap:' + token)))
+  const focus = $('#wide-plot .focus-time')
+  focus.hidden = !!zoom
+  if (zoom) {
+    $('#gap-tools .gap-caption').textContent = t(
+      '局部视图显示所选间隔及前后各至多 12 步。横轴从标记的 Token 开始，时间条仍为全程。',
+      'Zoomed to the selected gap and up to 12 steps on either side. The axis starts at the labeled token. The bar still covers the full run.',
+    )
+  } else if (!token) $('#gap-tools').innerHTML = gapTools(r)
+  renderCharts()
+  host.focus({ preventScroll: true })
+}
+function chartDialog(r, highlight = false) {
   if (!r) return guide()
   ui.detail = r
   openSheet(
     'chart',
     icon('chart') + labelModel(r.model) + ' · ' + clock(r.created),
     `<div id="wide-plot">${trace(r, 'wide-trace')}</div>
-    <div class="section">${kv(t('模式', 'Mode'), mode(r))}${
-      kv(t('生成 Token', 'Generated tokens'), r.tokens || 0)
-    }
-    ${kv(t('最长间隔', 'Longest gap'), ms(r.gap_max_ms))}</div>`,
+    <section id="gap-tools">${r.status ? gapTools(r) : ''}</section>`,
     true,
   )
+  if (highlight && r.stamps?.length > 1) jumpToGap(longestGaps(r.stamps)[0].n)
 }
 let demoData, preview, viewer
 function recordings() {
@@ -1661,17 +1694,20 @@ async function action(el) {
     case 'detail':
       return detail(arg)
     case 'pair':
-      return pairReview(+arg)
+      return compareRequests(+arg)
     case 'compare':
-      return compareSelected()
+      return compareRequests()
     case 'unpick':
       ui.selected.clear()
-      return render()
-    case 'prev':
-    case 'next':
-      ui.page += op === 'prev' ? -1 : 1
-      $('#records').innerHTML = records()
-      return
+      return updateSelection()
+    case 'deselect':
+      ui.selected.delete(arg)
+      return updateSelection()
+    case 'inspect': {
+      const row = await (await request('/api/requests/' + encodeURIComponent(arg))).json()
+      ui.kind = ledger.metric === 'gap_max_ms' ? 'gap' : ledger.metric === 'peak_bytes' ? 'memory' : 'speed'
+      return chartDialog(row, ui.kind === 'gap')
+    }
     case 'study':
       ui.study = arg
       sheet.close()
@@ -1707,6 +1743,10 @@ async function action(el) {
       sheet.scrollTop = at
       return
     }
+    case 'gap':
+      return jumpToGap(+arg)
+    case 'unzoom':
+      return jumpToGap(0)
     case 'focus-time':
       ui.focus = !ui.focus
       $$('.focus-time').forEach((node) => node.setAttribute('aria-pressed', String(ui.focus)))
@@ -1714,7 +1754,10 @@ async function action(el) {
       return
     case 'chart':
       ui.kind = arg
-      if (ui.drawer === 'chart') $('#wide-plot').innerHTML = trace(ui.detail, 'wide-trace')
+      if (ui.drawer === 'chart') {
+        $('#wide-plot').innerHTML = trace(ui.detail, 'wide-trace')
+        $('#gap-tools').innerHTML = ui.detail.status ? gapTools(ui.detail) : ''
+      }
       if ($('#plot-card')) $('#plot-card').innerHTML = trace(rowForModel())
       renderCharts()
       return
@@ -1736,6 +1779,14 @@ $('header').addEventListener('mousedown', (e) => {
 })
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && sheet.open && ui.drawer === 'output' && !e.isComposing) sheet.close()
+  if (e.key !== '/' || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || sheet.open ||
+    !state || ui.tab === 'mini' || e.target.closest('input,textarea,select,[contenteditable]')) return
+  e.preventDefault()
+  if (ui.tab === 'history') $('#query').select()
+  else {
+    globalThis.addEventListener('hashchange', () => $('#query')?.select(), { once: true })
+    location.hash = 'history'
+  }
 })
 sheet.addEventListener('close', () => {
   if (sheet.open) return
@@ -1758,27 +1809,17 @@ document.addEventListener('change', (e) => {
     ui.study = el.value
     render()
   }
-  if (el.id === 'filter' || el.id === 'history-model') {
-    ui[el.id === 'filter' ? 'filter' : 'historyModel'] = el.value
-    ui.page = 0
-    $('#records').innerHTML = records()
-  }
   if (el.matches('.pick')) {
     if (el.checked && ui.selected.size >= 2) {
       el.checked = false
       return toast(t('请先取消一条已选记录', 'Deselect one of the two requests first'))
     }
-    if (el.checked) ui.selected.add(el.value)
+    if (el.checked) ui.selected.set(el.value, el.dataset.caption)
     else ui.selected.delete(el.value)
-    $('#compare-actions').innerHTML = compareButton()
+    updateSelection()
   }
 })
 document.addEventListener('input', (e) => {
-  if (e.target.id === 'query') {
-    ui.page = 0
-    ui.search = e.target.value
-    $('#records').innerHTML = records()
-  }
   if (e.target.matches('.batch')) {
     const n = e.target.valueAsNumber, d = e.target.dataset
     const result = e.target.closest('.planner').querySelector('.net')

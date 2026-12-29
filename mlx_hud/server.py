@@ -11,6 +11,7 @@ from time import time
 from aiohttp import web
 
 from . import __version__
+from .history import HistoryQuery
 from .jobs import TASKS, Invalid
 from .runtime import Busy, Runtime
 from .storage import encode, slim
@@ -81,16 +82,19 @@ async def asset(request):
         "demo-prefix.json",
         "demo-traces.json",
         "replay.js",
+        "timeline.js",
         "replay.css",
         "glass.js",
         "glass.css",
+        "history.js",
+        "history.css",
     }:
         raise web.HTTPNotFound()
     return web.FileResponse(ROOT / name)
 
 
 def view_state(service, view):
-    limit = {"monitor": 32, "mini": 1, "lab": 1}.get(view, 500)
+    limit = {"monitor": 32, "mini": 1, "lab": 1, "ledger": 0}.get(view, 500)
     return dict(
         **service.snapshot(limit, view=view),
         version=__version__,
@@ -102,6 +106,17 @@ async def state(request):
     return web.json_response(
         view_state(request.app[SERVICE], request.query.get("view")), dumps=encode
     )
+
+
+async def history(request):
+    store = request.app[SERVICE].store
+    query = HistoryQuery.parse(request.query)
+    data = (
+        store.history(query)
+        if store.path is None
+        else await asyncio.to_thread(store.history, query)
+    )
+    return web.json_response(data, dumps=encode)
 
 
 async def details(request):
@@ -123,14 +138,19 @@ async def export(request):
     store = request.app[SERVICE].store
     fmt = request.match_info["fmt"]
     study = request.query.get("study")
+    filters = None
+    if set(request.query) - {"study"}:
+        if fmt != "csv" or "study" in request.query:
+            raise Invalid("Use CSV for filtered requests")
+        filters = HistoryQuery.parse(request.query)
     if study and not store.studies(study_id=study):
         return failure("Unknown study", 404)
     name = "mlx-hud-" + (study or str(int(time()))) + "." + fmt
     # Only fixture stores use the in-memory connection, which is thread-affine.
     if store.path is None:
-        stream, size = store.snapshot_file(fmt, study)
+        stream, size = store.snapshot_file(fmt, study, filters)
     else:
-        stream, size = await asyncio.to_thread(store.snapshot_file, fmt, study)
+        stream, size = await asyncio.to_thread(store.snapshot_file, fmt, study, filters)
     with stream:
         content_type = "application/json" if fmt == "json" else "text/csv"
         res = web.StreamResponse(
@@ -347,6 +367,7 @@ def create_app(service):
         [
             web.get("/", asset),
             web.get("/api/state", state),
+            web.get("/api/history", history),
             web.get("/api/events", events),
             web.get("/api/requests/{key}", details),
             web.get("/api/studies/{key}", experiment),

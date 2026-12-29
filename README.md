@@ -7,12 +7,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-macOS-arm64.zip"><img src="docs/readme/download-zh.svg" height="33" alt="下载 Apple 芯片 Mac 桌面版"></a>
-  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-Replay.html"><img src="docs/readme/try-zh.svg" height="33" alt="下载离线回放 HTML"></a>
+  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-macOS-arm64.zip"><img src="docs/readme/download-zh.svg" height="33" alt="下载 Apple 芯片 Mac 桌面版"></a>
+  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-Replay.html"><img src="docs/readme/try-zh.svg" height="33" alt="下载离线回放 HTML"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.3.0"><strong>v1.3.0 发布说明</strong></a> · macOS 15+ · <a href="LICENSE">MIT</a> · <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/SHA256SUMS.txt">SHA-256</a>
+  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.4.0"><strong>v1.4.0 发布说明</strong></a> · macOS 15+ · <a href="LICENSE">MIT</a> · <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/SHA256SUMS.txt">SHA-256</a>
 </p>
 
 **模型迟迟不开口，时间花在哪儿？** MLX HUD 把一条 [MLX-LM](https://github.com/ml-explore/mlx-lm) 请求拆成首 Token 等待和后续生成。你可以逐点查看出词间隔、KV 缓存和内存峰值，再用同一个问题跑两组设置，核对哪组更快、回答有没有变。
@@ -21,11 +21,25 @@
 
 *1.3 桌面版实机截图 · 左侧为 M2 配对回放，右侧为当前系统读数。第一对请求进行到 798 毫秒时，复用组已完成，完整预填组仍在等待首个 Token。*
 
-**不装应用也能试。** 下载[独立回放文件](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-Replay.html)，用浏览器打开即可离线拖动时间轴。内含 7 组实验、24 对实测。用左右键逐个检查出词时刻，或打开自己的 HUD 配对 JSON（最多 32 MiB）。文件在本地解析，不上传，不写入测量历史。
+**不装应用也能试。** 下载[独立回放文件](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-Replay.html)，用浏览器打开即可离线拖动时间轴。内含 7 组实验、24 对实测。用左右键逐个检查出词时刻，或打开自己的 HUD 配对 JSON（最多 32 MiB）。文件在本地解析，不上传，不写入测量历史。
+
+## 1.4 新功能 · 找出慢在哪个 Token
+
+[从源码构建](docs/build.md) · [更新说明](docs/releases/v1.4.0.md)
+
+| 搜索全部请求，圈定耗时区间 | 定位到最长间隔，放大前后步骤 |
+|:--|:--|
+| [![请求记录按总耗时显示 48 条实测的分布与 P95](docs/readme/history-zh.png)](docs/readme/history-zh.png) | [![投机解码第 3 至 4 个 Token 间隔 135.33 毫秒](docs/readme/gap-zh.png)](docs/readme/gap-zh.png) |
+
+1. 按 <kbd>/</kbd> 搜索全部本机历史，选「最长间隔」并从高到低排序。点一根柱子可筛出对应区间，导出 CSV 会包含全部匹配页。
+2. 点行末的曲线图标，直接查看停顿。图中第 3 到第 4 个 Token 之间隔了 **135.33 ms**。用方向键逐步查看，或在三个最长间隔之间跳转。
+3. 跨页勾选两条完整请求，点「对比」。按请求开始时间对齐可看总等待，按首个 Token 对齐可比较后续生成。独立请求可能有不同的输入和输出长度，判断配置效果请使用配对实验。
+
+在 4,096 条记录的测试库中，历史首页的 JSON 从 176,194 降到 9,284 字节。长轨迹最后 60 次更新的浏览器脚本耗时中位数从 83.44 降到 27.44 毫秒。首次统计覆盖全库，查询和序列化多用约 1 毫秒。[测量条件与原始记录](docs/performance.md)
 
 ## 开始使用
 
-1. **下载应用。** 解压 [Mac 桌面包](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-macOS-arm64.zip)，打开 `MLX HUD.app`。包内含 Python、MLX、MLX-LM 和命令行工具，模型权重另放。
+1. **下载应用。** 解压 [Mac 桌面包](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-macOS-arm64.zip)，打开 `MLX HUD.app`。包内含 Python、MLX、MLX-LM 和命令行工具，模型权重另放。
 2. **先看一组结果。** 没有模型时，点右上角设置按钮，打开「实测示例」。七组 M2 测量可直接查看，独立于你的本机历史。
 3. **运行自己的模型。** 在设置里选择已发现的模型，或点「添加模型文件夹」。回到「实时监控」，点「运行推理」，选一个任务或输入自己的提示词，按 <kbd>⌘</kbd> + <kbd>Enter</kbd> 提交。
 4. **比较两种设置。** 打开「对照实验 → 前缀复用实验」。主模型选 Qwen3 4B，先保留长文预设，运行三对。点任意一轮，查看两组首 Token 延迟、总耗时、能量估计与输出校验。
@@ -108,7 +122,7 @@ uv pip install --python .venv/bin/python -r requirements-macos.txt
 |:--:|:--:|
 | [![完全重复输入的配对时间与答案校验](docs/readme/prefix-zh.png)](docs/readme/prefix-zh.png) | [![JSON 编辑的草稿采纳率、首 Token 代价与净耗时](docs/readme/draft-zh.png)](docs/readme/draft-zh.png) |
 
-[下载 M2 实测数据](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-M2-benchmarks.zip) · [逐请求 CSV](docs/benchmarks/m2.csv) · [完整重复输入](docs/benchmarks/prefix-repeated.json) · [其他六组实验](docs/benchmarks/README.md)
+[下载 M2 实测数据](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-M2-benchmarks.zip) · [逐请求 CSV](docs/benchmarks/m2.csv) · [完整重复输入](docs/benchmarks/prefix-repeated.json) · [其他六组实验](docs/benchmarks/README.md)
 
 <details>
 <summary><strong>1.2 导出对比 · 4,096 条记录</strong></summary>
@@ -219,6 +233,6 @@ for sample in ("S043", "S044"):
 - 前缀复用默认关闭。开启后仅在内存中保留一份最多 256 MiB 的前缀缓存。切换模型、模式或会话，结束实验、取消任务或卸载模型都会清空。默认空闲 5 分钟卸载。
 - GPU 功耗与能量为整机估计，可能包含其他应用。无法读取的指标显示为 `—`。
 
-[报告问题](https://github.com/FelixJiashengFu/apple-mlx-hud/issues) · [下载源码](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/apple-mlx-hud-1.3.0-source.zip) · [贡献与打包](docs/build.md) · [MIT 许可](LICENSE)
+[报告问题](https://github.com/FelixJiashengFu/apple-mlx-hud/issues) · [下载源码](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/apple-mlx-hud-1.4.0-source.zip) · [贡献与打包](docs/build.md) · [MIT 许可](LICENSE)
 
 独立社区项目，与 Apple 无隶属关系。

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "apple-mlx-hud"
-version = "1.3.0"
+version = "1.4.0"
 description = "Local Apple silicon MLX-LM inference profiler and paired experiments"
 requires-python = ">=3.11"
 dependencies = [

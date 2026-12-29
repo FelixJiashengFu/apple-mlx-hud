@@ -7,12 +7,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-macOS-arm64.zip"><img src="docs/readme/download-en.svg" height="33" alt="Download the Apple silicon Mac app"></a>
-  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-Replay.html"><img src="docs/readme/try-en.svg" height="33" alt="Download the offline HTML replay"></a>
+  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-macOS-arm64.zip"><img src="docs/readme/download-en.svg" height="33" alt="Download the Apple silicon Mac app"></a>
+  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-Replay.html"><img src="docs/readme/try-en.svg" height="33" alt="Download the offline HTML replay"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.3.0"><strong>Release v1.3.0</strong></a> · macOS 15+ · <a href="LICENSE">MIT</a> · <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/SHA256SUMS.txt">SHA-256</a>
+  <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/tag/v1.4.0"><strong>Release v1.4.0</strong></a> · macOS 15+ · <a href="LICENSE">MIT</a> · <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/SHA256SUMS.txt">SHA-256</a>
 </p>
 
 **Where did the wait go?** MLX HUD separates time to first token from the rest of an [MLX-LM](https://github.com/ml-explore/mlx-lm) request. Inspect gaps between tokens, KV allocation and peak memory. Then compare two configurations on the same input and check whether the answers changed.
@@ -21,11 +21,25 @@
 
 *Captured on a Mac. The left panel replays a measured M2 pair. The right panel shows live system readings. At 798 ms, the reuse run has finished and the full pass is still waiting for its first token.*
 
-**Try it without installing the app.** Download the [standalone replay](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-Replay.html) and open it in a browser. Scrub 24 measured pairs across seven experiments, step through token arrivals with the arrow keys or open your own paired HUD JSON (up to 32 MiB). The viewer works offline and keeps imported files out of your measurement history.
+**Try it without installing the app.** Download the [standalone replay](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-Replay.html) and open it in a browser. Scrub 24 measured pairs across seven experiments, step through token arrivals with the arrow keys or open your own paired HUD JSON (up to 32 MiB). The viewer works offline and keeps imported files out of your measurement history.
+
+## Finding a slow token in 1.4
+
+[Build instructions](docs/guide.en.md) · [Change notes](docs/releases/v1.4.0.md)
+
+| Search the full history and select a duration range | Inspect the longest gaps in context |
+|:--|:--|
+| [![Distribution of 48 measured requests, including the median and P95](docs/readme/history-en.png)](docs/readme/history-en.png) | [![The 135.33 ms gap between tokens 3 and 4 during speculative decoding](docs/readme/gap-en.png)](docs/readme/gap-en.png) |
+
+1. Press <kbd>/</kbd> to search all local requests. Choose **Longest gap** and sort highest first. Select a histogram bar to narrow the list. Filtered CSV includes every matching page.
+2. Click the chart icon at the end of a row. In this example, the pause between tokens 3 and 4 lasted **135.33 ms**. Step through the trace with the arrow keys or jump between the three longest gaps.
+3. Select two completed requests across pages and click **Compare**. Align at request start to include the initial wait, or at first token to isolate generation. Independent requests can have different input and output lengths. Use paired experiments to evaluate a configuration.
+
+With 4,096 rows, the first history page went from 176,194 to 9,284 JSON bytes. During the last 60 updates of a long trace, median browser script time fell from 83.44 to 27.44 ms. Computing a full-history distribution adds about 1 ms to the initial query and serialization. [Methods and raw data](docs/performance.md)
 
 ## Quick start
 
-1. **Get the app.** Extract the [Mac archive](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-macOS-arm64.zip), open `MLX HUD.app` and click **EN**. The download includes Python, MLX, MLX-LM and a command line tool. Model weights are separate.
+1. **Get the app.** Extract the [Mac archive](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-macOS-arm64.zip), open `MLX HUD.app` and click **EN**. The download includes Python, MLX, MLX-LM and a command line tool. Model weights are separate.
 2. **Explore without weights.** Open **Settings → Sample data** for seven recorded M2 experiments. These read-only examples stay separate from local history.
 3. **Run a model.** Choose a detected model in Settings or use **Add model folder**. In **Monitor → Run inference**, select a preset or type a prompt. Press <kbd>⌘</kbd> + <kbd>Enter</kbd> to submit.
 4. **Compare two settings.** Open **Experiments → Test reuse**. Choose Qwen3 4B, keep the long-context preset and start with three pairs. Select a pair to inspect latency, duration, energy estimates and reference checks.
@@ -108,7 +122,7 @@ For the **identical question**, time to first token fell from 7.593 s to 52.5 ms
 |:--:|:--:|
 | [![Timing and exact-match checks on identical input](docs/readme/prefix-en.png)](docs/readme/prefix-en.png) | [![Draft acceptance, first-token cost and net time on JSON edits](docs/readme/draft-en.png)](docs/readme/draft-en.png) |
 
-[Download the M2 dataset](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/MLX-HUD-1.3.0-M2-benchmarks.zip) · [Per-request CSV](docs/benchmarks/m2.csv) · [Repeated input](docs/benchmarks/prefix-repeated.json) · [Six more experiments](docs/benchmarks/m2.json)
+[Download the M2 dataset](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-M2-benchmarks.zip) · [Per-request CSV](docs/benchmarks/m2.csv) · [Repeated input](docs/benchmarks/prefix-repeated.json) · [Six more experiments](docs/benchmarks/m2.json)
 
 <details>
 <summary><strong>Export comparison · 4,096 records</strong></summary>
@@ -219,6 +233,6 @@ Run these commands from the extracted folder. Keep `mlx-hud` beside `MLX HUD.app
 - Prefix reuse is off by default. When enabled, the worker holds one prefix in memory, capped at 256 MiB. Switching models, modes or scopes, finishing an experiment, cancelling or unloading clears it. Idle weights unload after five minutes by default.
 - GPU power and energy estimates cover the whole system and can include other apps. Unavailable measurements appear as a dash.
 
-[Report an issue](https://github.com/FelixJiashengFu/apple-mlx-hud/issues) · [Source archive](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.3.0/apple-mlx-hud-1.3.0-source.zip) · [Contributing and builds](docs/guide.en.md) · [MIT license](LICENSE)
+[Report an issue](https://github.com/FelixJiashengFu/apple-mlx-hud/issues) · [Source archive](https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/apple-mlx-hud-1.4.0-source.zip) · [Contributing and builds](docs/guide.en.md) · [MIT license](LICENSE)
 
 An independent community project, unaffiliated with Apple.

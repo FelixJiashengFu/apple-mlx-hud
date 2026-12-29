@@ -114,6 +114,12 @@ async def main():
             blur = "getComputedStyle(document.querySelector('header')).backdropFilter"
             assert await page.evaluate(blur) == "none"
             before = await draws()
+            segment = await loc("#trace").element_handle()
+            for n in (4, 8, 12, 16):
+                runtime.publish("phase", active={**active, "processed": n})
+            await expect(loc("#progress .mono")).to_have_text(f"16 / {row['input_tokens']}")
+            assert await segment.evaluate("el => el.isConnected"), "Prefill replaced the chart"
+            await loc("[data-do=expand]").click()
             for i in range(30):
                 n = 8 * (i + 1)
                 stamps = [400 + k * 30 for k in range(n - 8, n)]
@@ -130,6 +136,15 @@ async def main():
                 )
                 await asyncio.sleep(0.04)
             await expect(loc("#kpis")).to_contain_text("240")
+            await expect(loc("#wide-plot .times")).to_contain_text("7.57 s")
+            # A constant 30 ms cadence has zero bounding-box height even with a visible stroke.
+            await expect(loc("#wide-trace svg")).to_be_visible()
+            assert await loc("#wide-trace .series").evaluate(
+                "e => e.getTotalLength() > 0 && e.getBoundingClientRect().width > 400"
+            )
+            await loc("#wide-trace").press("End")
+            await expect(loc("#wide-trace .tip")).to_contain_text("#240")
+            await page.keyboard.press("Escape")
             changed = await draws() - before
             assert changed <= 1, f"{changed} redraws. The first token may change a panel once."
             settled = await draws()
