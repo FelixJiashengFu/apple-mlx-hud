@@ -264,6 +264,12 @@ final class HUDApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
 
     func webView(_ webView:WKWebView,decidePolicyFor action:WKNavigationAction,
                  decisionHandler:@escaping (WKNavigationActionPolicy)->Void) {
+        if action.navigationType == .linkActivated, action.sourceFrame.isMainFrame,
+           let url = action.request.url, url.absoluteString == "https://github.com/FelixJiashengFu/apple-mlx-hud" {
+            decisionHandler(.cancel)
+            NSWorkspace.shared.open(url)
+            return
+        }
         guard trusted(action.request.url) else {decisionHandler(.cancel);return}
         decisionHandler(action.shouldPerformDownload ? .download : .allow)
     }

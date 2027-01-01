@@ -6,6 +6,8 @@
   <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="#quick-start">Quick&nbsp;start</a> · <a href="#apple-m2-results">M2&nbsp;results</a> · <a href="#local-api">API</a>
 </p>
 
+<p align="center"><a href="https://github.com/FelixJiashengFu/apple-mlx-hud#start-of-content" title="Open the repository and select Star at the top right"><img src=".github/star.svg" width="192" height="36" alt="Star on GitHub · apple-mlx-hud"></a></p>
+
 <p align="center">
   <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-macOS-arm64.zip"><img src="docs/readme/download-en.svg" height="33" alt="Download the Apple silicon Mac app"></a>
   <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-Replay.html"><img src="docs/readme/try-en.svg" height="33" alt="Download the offline HTML replay"></a>

@@ -6,6 +6,8 @@
   <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="#开始使用">开始使用</a> · <a href="#apple-m2-实测">M2 实测</a> · <a href="#接入本地-api">API</a>
 </p>
 
+<p align="center"><a href="https://github.com/FelixJiashengFu/apple-mlx-hud#start-of-content" title="打开仓库后，点击右上角的 Star"><img src=".github/star-zh.svg" width="182" height="36" alt="在 GitHub 点星 · apple-mlx-hud"></a></p>
+
 <p align="center">
   <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-macOS-arm64.zip"><img src="docs/readme/download-zh.svg" height="33" alt="下载 Apple 芯片 Mac 桌面版"></a>
   <a href="https://github.com/FelixJiashengFu/apple-mlx-hud/releases/download/v1.4.0/MLX-HUD-1.4.0-Replay.html"><img src="docs/readme/try-zh.svg" height="33" alt="下载离线回放 HTML"></a>

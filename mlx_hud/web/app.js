@@ -539,7 +539,7 @@ function render(reload = false) {
     : t('模型未驻留', 'Weights unloaded')
   $('#footer').innerHTML = `<span>MLX HUD v${esc(state.version)} · MLX ${
     esc(state.device.mlx || dash)
-  }</span><span>${text} ${
+  }</span><a class="button link project-star" href="https://github.com/FelixJiashengFu/apple-mlx-hud" target="_blank" rel="noopener noreferrer"><span class="amber" aria-hidden="true">★</span>${t('在 GitHub 上点星', 'Star on GitHub')}</a><span>${text} ${
     state.resident && !state.active ? button('release', t('释放内存', 'Unload'), 'link') : ''
   }</span>`
   renderCharts()
